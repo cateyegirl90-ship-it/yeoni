@@ -385,7 +385,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">11월 30일 월요일</div>
+    <div class="lock-date" id="lockDate">12월 1일 화요일</div>
   </div>
 
   <div class="lock-mid">
@@ -422,7 +422,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 11.30</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.01</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -433,14 +433,14 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘 티스토리 <b>2편 발행</b>, 확인 대기 <b>5건</b> 남았어요!</p>
+      <p>밤사이 <b>쓰레드 초안</b> 1건과 <b>스토어 정산 공지</b> 확인이 남아 있어요!</p>
     </div>
   </section>
 
   <section class="summary" aria-label="오늘 요약">
     <div class="stat green"><div class="n">4<em>채널</em></div><div class="l">가동</div></div>
-    <div class="stat"><div class="n">2<em>편</em></div><div class="l">오늘 발행</div></div>
-    <div class="stat gold"><div class="n">5<em>건</em></div><div class="l">확인 대기</div></div>
+    <div class="stat"><div class="n">1<em>건</em></div><div class="l">오늘 콘텐츠</div></div>
+    <div class="stat gold"><div class="n">6<em>건</em></div><div class="l">확인 대기</div></div>
     <div class="stat"><div class="n">3<em>건</em></div><div class="l">다가오는 일정</div></div>
   </section>
 
@@ -597,18 +597,18 @@ tick(); setInterval(tick, 10000);
 /* ── 데이터 ───────────────────────────────────────────── */
 const CARDS = [
   {
-    id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"2건", tone:"pink",
+    id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"3건", tone:"pink",
     lines:[
-      "릴스 25초 시연본 게시 완료",
-      "DM 문의 1건 답장 대기",
-      "4컷 + 30초 합본 편집 중"
+      "밤 9시 쓰레드 초안 승인 대기",
+      "릴스 25초 · 데모 DM 1건 응대 완료",
+      "4컷 + 30초 합본 편집 대기"
     ]
   },
   {
-    id:"browedit", emoji:"💎", name:"BrowEdit · 스토어", count:"2건", tone:"blue",
+    id:"browedit", emoji:"💎", name:"BrowEdit · 스토어", count:"4건", tone:"blue",
     lines:[
-      "04 v2 · 3개 상품 반영 완료",
-      "07 승인 문구 · 한정 조건 남음",
+      "11/30 정산 공지 본문 확인 필요",
+      "시술동의서 웹앱 쿨톤·공용 배포",
       "허브 제품 피드 경로 확인 중"
     ]
   },
@@ -633,15 +633,25 @@ const CARDS = [
 const ITEMS = [
   /* 쓰레드 · 릴스 */
   {
+    id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
+    title:"월요일 밤 9시 쓰레드 초안 (눈기름샘 케어)",
+    date:"11/30 21:09", status:"승인 대기", st:"st-amber", short:"쓰레드 초안 대기", pending:true,
+    link:"",
+    memo:"매장 피클이 보낸 '눈꺼풀·눈기름샘 케어 오지랖 썰'(271자) 초안이 승인 카드에 남아 있어요. 따뜻한 수건 5분 온찜질·눈꺼풀 가장자리 세안 안내 기준이 실제와 맞는지 확인 후 올리기/안 올리기를 정해 주세요.",
+    checks:[
+      {t:"온찜질 5분 · 세안 안내 기준 확인", d:false},
+      {t:"채팅 승인 카드에서 올리기/안 올리기 선택", d:false}
+    ]
+  },
+  {
     id:"be2", card:"threads", badge:"릴스", tone:"b-reels",
     title:"브로우에딧 25초 릴스 · 무료 체험단",
-    date:"11/29", status:"게시 완료", st:"st-green", short:"25초 릴스 · 체험단",
+    date:"11/29", status:"게시 · DM 1건 응대", st:"st-green", short:"25초 릴스 · 체험단",
     link:"https://www.threads.com/@yeoni_beauty/post/DgUoSQcDUqd",
-    memo:"9:16 25초(1080×1920) 시연 릴스와 현직 반영구 원장님 선착순 5명 체험단 글을 @yeoni_beauty에 올렸어요. 체험단 글은 11/28 12:10 기준 조회 74 · 반응 0이고, DM 문의 1건이 답장 없이 남아 있어요.",
+    memo:"9:16 25초 시연 릴스와 현직 원장님 선착순 5명 체험단 글을 올렸어요. @maison_de_namda 데모 요청은 DM·댓글 답글까지 완료됐고, 체험단 신청 현황을 계속 확인해요.",
     checks:[
-      {t:"DM 문의 답장", d:false},
-      {t:"체험단 5명 신청 현황 확인", d:false},
-      {t:"릴스 13~15초 자막·화면 일치 재확인", d:false}
+      {t:"@maison_de_namda 데모 안내", d:true},
+      {t:"체험단 5명 신청 현황 확인", d:false}
     ]
   },
   {
@@ -658,6 +668,27 @@ const ITEMS = [
   },
 
   /* BrowEdit · 스토어 */
+  {
+    id:"be5", card:"browedit", badge:"공지", tone:"b-store",
+    title:"스마트스토어 일별 정산내역 변경 공지",
+    date:"11/30", status:"로그인 확인 필요", st:"st-amber", short:"정산 공지 확인", pending:true,
+    link:"https://sell.smartstore.naver.com/#/center-notice/detail/200001794",
+    memo:"'일별 정산내역 일반정산 금액에 반품안심케어 비용 포함' 변경 안내가 올라왔어요. 본문은 커머스ID 로그인이 필요해 아직 읽지 못했으니, 판매자센터 로그인 시 적용일과 표시 방식을 확인해요.",
+    checks:[
+      {t:"커머스ID 로그인 후 정산 공지 본문 확인", d:false}
+    ]
+  },
+  {
+    id:"be6", card:"browedit", badge:"동의서", tone:"b-hub",
+    title:"시술동의서 웹앱 쿨톤 · 공용 배포 완료",
+    date:"11/30", status:"배포 완료", st:"st-green", short:"동의서 웹앱",
+    link:"https://cateyegirl90-ship-it.github.io/consent/",
+    memo:"보건복지부·KHEPI 문신 표준 지침 서식(제1~4호)을 반영하고 쿨톤·공용 온보딩 버전으로 배포했어요. 매장 기기에서 쓰기 전에 설정에서 기본 PIN(1234)과 업소 정보를 변경해 두세요.",
+    checks:[
+      {t:"기본 PIN(1234) 및 업소 정보 설정", d:false},
+      {t:"원장님 공유용 안내 문구 작성 여부", d:false}
+    ]
+  },
   {
     id:"be1", card:"browedit", badge:"스토어", tone:"b-store",
     title:"스마트스토어 3개 상품 상세페이지 04 사용흐름 v2",
@@ -762,7 +793,7 @@ const ITEMS = [
     title:"주간 GEO 기준선 (여니뷰티 2/5 · BrowEdit 0/5)",
     date:"11/30", status:"월 10:30 자동점검", st:"st-indigo", short:"주간 GEO 점검",
     link:"",
-    memo:"AI 답변에 매장과 앱이 얼마나 나오는지 직접 재는 주간 점검. 직전 측정(11/28)은 여니뷰티 2/5, browedit.app 0/5였어요. 앱은 첫 응답이 안내 문구만 나와 5문항 모두 미노출이었습니다.",
+    memo:"AI 답변에 매장과 앱이 얼마나 나오는지 직접 재는 주간 점검. 11/30 첫 주간 점검에서도 여니뷰티 2/5, browedit.app 0/5로 동일했고 다음 점검은 12/07(월) 10:30입니다.",
     checks:[
       {t:"여니뷰티 5문항 재측정", d:false},
       {t:"browedit.app 공개 소개 · 가격 페이지 준비", d:false},
@@ -774,12 +805,11 @@ const ITEMS = [
   {
     id:"au1", card:"schedule", badge:"마감", tone:"b-dead",
     title:"은행연합회 청년 소상공인 무료 컨설팅",
-    date:"11/30 오늘", status:"참여 결정 대기", st:"st-rose", short:"컨설팅 마감",
+    date:"11/30 마감", status:"마감 경과 (신청 여부 미확인)", st:"st-rose", short:"컨설팅 마감",
     link:"",
-    memo:"오늘 마감. 무료라 비용 부담은 없고, 참여하면 상권·매출 컨설팅을 받는 조건이에요. 오늘 안에 신청 여부만 정하면 되고, 정해 주시면 접수까지 진행합니다.",
+    memo:"11/30 마감이었던 무료 상권·매출 컨설팅이에요. 신청 기록이 남아 있지 않아 실제 신청했는지 확인이 필요합니다.",
     checks:[
-      {t:"참여 여부 결정 (오늘)", d:false},
-      {t:"신청서 사업자 정보 확인", d:false}
+      {t:"11/30 신청 여부 확인", d:false}
     ]
   },
   {
@@ -796,8 +826,8 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"11/30 오늘", flag:"D-DAY", title:"청년 소상공인 무료 컨설팅 마감", sub:"참여 여부만 정하면 접수까지 진행해요", color:"#D9607B"},
-  {when:"매주 월 10:30", flag:"반복", title:"GEO 주간 점검", sub:"여니뷰티 2/5 · browedit.app 0/5 (11/28 기준)", color:"#A9792E"},
+  {when:"12/01 오늘", flag:"콘텐츠", title:"두피타투(SMP) 고객 후기", sub:"인스타 피드 + 네이버 플레이스 · 캡션 초안 필요", color:"#D9607B"},
+  {when:"매주 월 10:30", flag:"반복", title:"GEO 주간 점검", sub:"여니뷰티 2/5 · browedit.app 0/5 (다음 12/07)", color:"#A9792E"},
   {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰", sub:"전액결제 상품 · 1인 1장 · 잔여 수량 확인 필요", color:"#5B87B5"}
 ];
 const ROUTINE = [
