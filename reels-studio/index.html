@@ -62,10 +62,67 @@
         </details>
       </div>
 
-      <!-- 1 · 클립 -->
+      <!-- 1 · 포맷 (템플릿 + 훅 타이틀) -->
+      <div class="card" id="formatCard">
+        <div class="card-head">
+          <h2><span class="step-badge">1</span> 포맷 · 훅</h2>
+          <span class="count" id="templateName">훅 타이틀+자막</span>
+        </div>
+        <div class="tpl-list" id="templateList" role="radiogroup" aria-label="릴스 템플릿">
+          <button class="tpl is-active" data-template="title_hook" type="button" role="radio" aria-checked="true">
+            <span class="tpl-ico" aria-hidden="true">🔥</span>
+            <b>훅 타이틀+자막</b>
+            <em>2층 타이틀 · 중앙 자막</em>
+          </button>
+          <button class="tpl" data-template="kitsch_rec" type="button" role="radio" aria-checked="false">
+            <span class="tpl-ico" aria-hidden="true">📹</span>
+            <b>키치 REC</b>
+            <em>캠코더 프레임 · 라벤더 자막</em>
+          </button>
+          <button class="tpl" data-template="split_compare" type="button" role="radio" aria-checked="false">
+            <span class="tpl-ico" aria-hidden="true">⚡</span>
+            <b>2분할 비교</b>
+            <em>좌우 카드 · 하단 박스 자막</em>
+          </button>
+        </div>
+
+        <div class="hook-fields" id="hookFields">
+          <label class="field tight">
+            <span>뱃지 문구 <em class="opt">선택</em></span>
+            <input id="hookBadge" type="text" maxlength="14" placeholder="원장님 필독">
+          </label>
+          <label class="field tight">
+            <span>2줄 훅 타이틀 <em class="opt">*단어* 는 강조</em></span>
+            <textarea id="hookTitle" rows="2" maxlength="44" placeholder="일주일 2시간에&#10;릴스 *10개*"></textarea>
+          </label>
+          <p class="chip-label">강조 컬러</p>
+          <div class="hl-row" id="hookColors" role="radiogroup" aria-label="강조 컬러">
+            <button class="hl-chip" data-color="#C4B5FD" data-name="라벤더" type="button" role="radio" aria-checked="false"><i style="background:#C4B5FD"></i>라벤더</button>
+            <button class="hl-chip is-active" data-color="#FFA726" data-name="오렌지" type="button" role="radio" aria-checked="true"><i style="background:#FFA726"></i>오렌지</button>
+            <button class="hl-chip" data-color="#FFF176" data-name="연노랑" type="button" role="radio" aria-checked="false"><i style="background:#FFF176"></i>연노랑</button>
+          </div>
+          <p class="hint" id="hookHint">훅 타이틀은 릴스 내내 위에 떠 있고, 본문 자막은 그 아래에 떠요. 시술·목적 칩을 누르면 훅 타이틀도 같이 채워져요.</p>
+        </div>
+
+        <div class="split-fields" id="splitFields" hidden>
+          <div class="row gap">
+            <label class="field tight grow">
+              <span>왼쪽 라벨</span>
+              <input id="splitLeft" type="text" maxlength="10" placeholder="시술 전">
+            </label>
+            <label class="field tight grow">
+              <span>오른쪽 라벨</span>
+              <input id="splitRight" type="text" maxlength="10" placeholder="시술 후">
+            </label>
+          </div>
+          <p class="hint">홀수 번째 클립이 왼쪽, 짝수 번째 클립이 오른쪽 카드로 들어가요. 클립이 하나면 같은 클립이 양쪽에 들어갑니다.</p>
+        </div>
+      </div>
+
+      <!-- 2 · 클립 -->
       <div class="card" id="clipCard">
         <div class="card-head">
-          <h2><span class="step-badge">1</span> 영상 클립</h2>
+          <h2><span class="step-badge">2</span> 영상 클립</h2>
           <span class="count" id="clipCount">0개</span>
         </div>
         <div class="clip-strip" id="clipList" aria-live="polite"></div>
@@ -83,7 +140,7 @@
       <!-- 2 · 대본 -->
       <div class="card" id="scriptCard">
         <div class="card-head">
-          <h2><span class="step-badge">2</span> 릴스 대본</h2>
+          <h2><span class="step-badge">3</span> 릴스 대본</h2>
           <span class="hint">훅 → 본문 → CTA</span>
         </div>
         <p class="chip-label">시술</p>
@@ -102,7 +159,7 @@
       <!-- 3 · 자막 + 스타일 -->
       <div class="card" id="captionCard">
         <div class="card-head">
-          <h2><span class="step-badge">3</span> 컷별 자막</h2>
+          <h2><span class="step-badge">4</span> 컷별 자막</h2>
           <span class="count" id="cutCount">0컷</span>
         </div>
         <textarea id="captionInput" rows="5" placeholder="한 줄에 한 컷씩 적어 주세요&#10;예)&#10;속눈썹펌 3주 차&#10;아침 5분이 2분으로&#10;화장 없이 나가도 되는 눈&#10;이번 주 예약은 프로필 링크"></textarea>
@@ -130,12 +187,39 @@
       <!-- 4 · 프리뷰 -->
       <div class="card preview-card" id="previewCard">
         <div class="card-head">
-          <h2>9:16 프리뷰</h2>
+          <h2><span class="step-badge">5</span> 9:16 프리뷰</h2>
           <span class="count" id="previewBadge">1 / 1 컷</span>
         </div>
-        <div class="phone-frame" id="phoneFrame" data-style="ohora">
+        <div class="phone-frame" id="phoneFrame" data-style="ohora" data-template="title_hook">
           <div class="frame-media" id="frameMedia"></div>
           <div class="frame-vignette" aria-hidden="true"></div>
+
+          <!-- 2분할 비교 -->
+          <div class="frame-split" id="frameSplit" hidden>
+            <div class="split-card">
+              <span class="split-label" id="splitLabelLeft">시술 전</span>
+              <div class="split-shot" id="splitShotLeft"></div>
+            </div>
+            <div class="split-card">
+              <span class="split-label" id="splitLabelRight">시술 후</span>
+              <div class="split-shot" id="splitShotRight"></div>
+            </div>
+          </div>
+
+          <!-- 훅 타이틀 -->
+          <div class="frame-hook" id="frameHook" hidden>
+            <span class="hook-badge" id="hookBadgeOut" hidden></span>
+            <p class="hook-title" id="hookTitleOut"></p>
+          </div>
+
+          <!-- 키치 REC -->
+          <div class="frame-rec" id="frameRec" hidden aria-hidden="true">
+            <i class="rec-corner tl"></i><i class="rec-corner tr"></i>
+            <i class="rec-corner bl"></i><i class="rec-corner br"></i>
+            <span class="rec-pill"><i class="rec-dot"></i>REC</span>
+            <span class="rec-tc" id="recTimecode">00:00:00:00</span>
+          </div>
+
           <div class="frame-caption" id="frameCaption">
             <span class="cap-line">자막을 적으면 여기에 바로 보여요</span>
           </div>
@@ -151,11 +235,17 @@
           <span class="hint" id="cutNowLabel">1/1컷</span>
           <div class="cut-dur" id="cutDur" role="radiogroup" aria-label="컷당 자막 시간">
             <span class="cut-dur-label">컷당</span>
-            <button data-ms="2000" type="button" role="radio" aria-checked="false">2.0초</button>
-            <button data-ms="2500" class="is-active" type="button" role="radio" aria-checked="true">2.5초</button>
+            <button data-ms="1800" class="is-active" type="button" role="radio" aria-checked="true">1.8초</button>
+            <button data-ms="2500" type="button" role="radio" aria-checked="false">2.5초</button>
             <button data-ms="3000" type="button" role="radio" aria-checked="false">3.0초</button>
           </div>
         </div>
+        <div class="pace-row" id="paceRow" role="group" aria-label="렐스 템포">
+          <button class="pace-chip is-active" id="paceZoom" type="button" aria-pressed="true">컷당 줌 108%</button>
+          <button class="pace-chip is-active" id="paceSpeed" type="button" aria-pressed="true">배속 1.15x</button>
+          <button class="pace-chip is-active" id="paceHook" type="button" aria-pressed="true">훅 3.5초</button>
+        </div>
+        <p class="hint" id="paceHint">제미나이 레퍼런스 3편 분석값이 기본으로 들어 있어요 · 자막 1장 1.8초 · 한 줄 11자(1080 기준 64px) · 컷 평균 3.2초</p>
       </div>
 
       <div class="card progress-card" id="jobProgress" hidden>
@@ -172,7 +262,7 @@
         </div>
       </div>
 
-      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.1 · 1단계 PC 캡컷 원격</p>
+      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.2 · 1단계 PC 캡컷 원격</p>
     </section>
 
     <!-- ══════════ 작업내역 ══════════ -->
@@ -248,10 +338,10 @@
           <li><b>엔진 1단계</b> — PC 브릿지(캡컷 자동화). 지금 쓰는 방식.</li>
           <li><b>엔진 2단계</b> — 같은 <code>spec</code>을 웹 렌더러가 받아 자체 렌더링. 화면은 그대로 두고 엔진만 갈아 끼우면 됩니다.</li>
         </ul>
-        <p class="hint">그래서 스타일 정의는 <code>spec.style</code>에 이름과 속성으로 함께 담아 보냅니다.</p>
+        <p class="hint">그래서 스타일 정의는 <code>spec.style</code>에 이름과 속성으로 함께 담아 보냅니다. 포맷은 <code>spec.template</code> · <code>spec.hook</code> · <code>spec.splitLabels</code> · <code>spec.timing</code> 으로 같이 넘어가요.</p>
       </details>
 
-      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.1 · <a href="https://github.com/cateyegirl90-ship-it/yeoni/tree/main/reels-studio" target="_blank" rel="noopener">GitHub</a></p>
+      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.2 · <a href="https://github.com/cateyegirl90-ship-it/yeoni/tree/main/reels-studio" target="_blank" rel="noopener">GitHub</a></p>
     </section>
   </main>
 

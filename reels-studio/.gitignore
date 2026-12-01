@@ -11,3 +11,8 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# v1.2 개발용 검증 스크립트·테스트 렌더 폴더
+_check_v12.py
+_shots_v12.py
+bridge/job_*/

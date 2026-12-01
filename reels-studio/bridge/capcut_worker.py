@@ -30,6 +30,7 @@ import math
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -73,6 +74,188 @@ STYLE_LAYOUT = {
     "lavender": {"size": 48, "align": "center", "y": "h-h*0.115-text_h", "box": True,  "stroke": 0, "line": 10},
 }
 LAVENDER = "0x7C5CFC"
+
+# ── 레퍼런스 3종 템플릿의 본문 자막 레이아웃 ──────────────────
+# 제미나이 영상 분석값: 화면 76% 라인 · 64px(1080 기준) · 한 줄 11자 · 흰색+외곽선
+TEMPLATE_CAPTION = {
+    "title_hook": {
+        "size": 62, "align": "center", "y": "(h*0.56)-text_h/2",
+        "box": False, "stroke": 6, "ring": None, "line": 10, "wrap": 13,
+        "font_color": "white",
+    },
+    "kitsch_rec": {
+        "size": 66, "align": "center", "y": "(h*0.70)-text_h/2",
+        "box": False, "stroke": 0, "ring": (16, 9), "line": 10, "wrap": 12,
+        "font_color": "0xD8C9FF",
+    },
+    "split_compare": {
+        "size": 50, "align": "center", "y": "h-h*0.085-text_h",
+        "box": True, "box_color": "black@0.82", "stroke": 0, "ring": None, "line": 8, "wrap": 14,
+        "font_color": "0xD8C9FF",
+    },
+}
+TEMPLATES = tuple(TEMPLATE_CAPTION.keys())
+DEFAULT_ACCENT = "#FFA726"
+
+
+def _ass_color(color: str) -> str:
+    """#RRGGBB → ASS &H00BBGGRR."""
+    c = re.sub(r"[^0-9a-fA-F]", "", str(color or ""))
+    if len(c) == 3:
+        c = "".join(ch * 2 for ch in c)
+    if len(c) != 6:
+        c = "FFA726"
+    return "&H00" + (c[4:6] + c[2:4] + c[0:2]).upper()
+
+
+def font_family(path: Optional[str]) -> Optional[str]:
+    """TTF/OTF 의 name 테이블에서 폰트 패밀리 이름을 읽습니다.
+
+    libass 는 파일 경로가 아니라 패밀리 이름으로 폰트를 찾기 때문에,
+    윈도우(맑은 고딕)와 리눅스(Noto) 어디서든 같은 코드로 훅 타이틀을 그리려면
+    실제 패밀리 이름이 필요합니다.
+    """
+    if not path:
+        return None
+    try:
+        data = Path(path).read_bytes()
+    except Exception:  # noqa: BLE001
+        return None
+    try:
+        tag = data[:4]
+        if tag not in (b"\x00\x01\x00\x00", b"OTTO", b"true"):
+            return None
+        num_tables = struct.unpack(">H", data[4:6])[0]
+        name_off = name_len = None
+        for i in range(num_tables):
+            off = 12 + i * 16
+            if data[off:off + 4] == b"name":
+                name_off = struct.unpack(">I", data[off + 8:off + 12])[0]
+                name_len = struct.unpack(">I", data[off + 12:off + 16])[0]
+                break
+        if name_off is None:
+            return None
+        table = data[name_off:name_off + (name_len or 0)]
+        count = struct.unpack(">H", table[2:4])[0]
+        str_off = struct.unpack(">H", table[4:6])[0]
+        best: Dict[str, Any] = {"score": -1, "name": None}
+        for i in range(count):
+            p = 6 + i * 12
+            if p + 12 > len(table):
+                break
+            pid, _eid, lid, nid, ln, of = struct.unpack(">HHHHHH", table[p:p + 12])
+            if nid not in (1, 16):
+                continue
+            raw = table[str_off + of:str_off + of + ln]
+            try:
+                text = raw.decode("utf-16-be") if pid == 3 else raw.decode("mac-roman", "ignore")
+            except Exception:  # noqa: BLE001
+                continue
+            text = text.strip("\x00").strip()
+            if not text:
+                continue
+            score = 3 if pid == 3 else 1
+            score += 1 if nid == 1 else 0
+            score += 1 if lid in (0x0409, 0x0412) else 0
+            if score > best["score"]:
+                best = {"score": score, "name": text}
+        return best["name"]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _ass_escape(text: str) -> str:
+    return (str(text).replace("\\", "")
+            .replace("{", "(").replace("}", ")")
+            .replace("\r", "").replace("\n", "\\N"))
+
+
+def _ass_time(sec: float) -> str:
+    sec = max(0.0, float(sec))
+    h = int(sec // 3600)
+    m = int((sec % 3600) // 60)
+    s = sec % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def _hook_rich_title(title: str, accent: str) -> str:
+    """`*단어*` 를 강조 컬러로 바꿉니다."""
+    white = "&H00FFFFFF"
+    out = []
+    for part in re.split(r"(\*[^*]+\*)", title):
+        if not part:
+            continue
+        if len(part) >= 2 and part.startswith("*") and part.endswith("*"):
+            out.append("{\\c" + accent + "&}" + _ass_escape(part[1:-1]) + "{\\c" + white + "&}")
+        else:
+            out.append(_ass_escape(part))
+    return "".join(out)
+
+
+def _write_hook_ass(work: Path, spec: Dict[str, Any], W: int, H: int, total: float,
+                    bold_font: Optional[str], plain_font: Optional[str]) -> Optional[str]:
+    """훅 타이틀(뱃지 + 2줄, 단어별 강조색)을 ASS 한 장으로 씁니다.
+
+    drawtext 로는 한 줄 안에서 단어만 색을 바꾸기 어려워서(위치 계산 필요),
+    훅 타이틀만 libass 로 그립니다. 본문 자막은 기존 drawtext 를 그대로 씁니다.
+    """
+    if spec.get("template") != "title_hook":
+        return None
+    hook = spec.get("hook") or {}
+    badge = str(hook.get("badge") or "").strip()
+    title = str(hook.get("title") or "").strip()
+    if not badge and not title:
+        return None
+
+    fam_bold = font_family(bold_font) or font_family(plain_font)
+    fam_plain = font_family(plain_font) or fam_bold
+    if not fam_bold:
+        return None
+    accent = _ass_color(hook.get("highlightColor") or DEFAULT_ACCENT)
+    hold = float((spec.get("timing") or {}).get("hookDurationMs") or 0) / 1000.0
+    if hold <= 0 or hold > total:
+        hold = total
+
+    title_size = max(48, int(W * 0.089))
+    badge_size = max(26, int(W * 0.043))
+    lines = [l.strip() for l in title.split("\n") if l.strip()][:2]
+    rich = "\\N".join(_hook_rich_title(l, accent) for l in lines) if lines else ""
+
+    badge_y = int(H * 0.055)
+    title_y = badge_y + (int(badge_size * 1.9) if badge else 0)
+
+    body = [
+        "[Script Info]",
+        "ScriptType: v4.00+",
+        f"PlayResX: {W}",
+        f"PlayResY: {H}",
+        "WrapStyle: 2",
+        "ScaledBorderAndShadow: yes",
+        "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour,"
+        " Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline,"
+        " Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        f"Style: Hook,{fam_bold},{title_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
+        "-1,0,0,0,100,100,0,0,1,9,3,8,0,0,0,1",
+        f"Style: HookBadge,{fam_plain or fam_bold},{badge_size},{_ass_color('#17120F')},"
+        f"{_ass_color('#17120F')},{accent},{accent},-1,0,0,0,100,100,0,0,3,14,0,7,0,0,0,1",
+        "",
+        "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ]
+    end = _ass_time(hold)
+    if badge:
+        body.append(
+            f"Dialogue: 0,{_ass_time(0)},{end},HookBadge,,0,0,0,,{{\\an8\\pos({W//2},{badge_y})}}{_ass_escape(badge)}"
+        )
+    if rich:
+        body.append(
+            f"Dialogue: 0,{_ass_time(0)},{end},Hook,,0,0,0,,{{\\an8\\pos({W//2},{title_y})}}{rich}"
+        )
+    path = work / "hook.ass"
+    path.write_text("\n".join(body) + "\n", encoding="utf-8")
+    return path.name
 
 
 # ────────────────────────────────────────────────────────────
@@ -188,6 +371,40 @@ def load_job(job_dir: Path, spec: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(spec["resolution"], dict):
         spec["resolution"] = {"width": 1080, "height": 1920}
 
+    # ── v1.2 템플릿 스펙 정규화 ──
+    template = spec.get("template")
+    if template not in TEMPLATES:
+        if template:
+            print(f"[worker] 알 수 없는 template '{template}' → title_hook 로 처리합니다.")
+        template = "title_hook" if spec.get("hook") else ""
+    spec["template"] = template
+    hook = spec.get("hook") or {}
+    if not isinstance(hook, dict):
+        hook = {}
+    spec["hook"] = {
+        "badge": str(hook.get("badge") or "").strip()[:24],
+        "title": str(hook.get("title") or "").strip()[:80],
+        "highlightColor": str(hook.get("highlightColor") or DEFAULT_ACCENT),
+    }
+    labels = spec.get("splitLabels") or {}
+    if not isinstance(labels, dict):
+        labels = {}
+    spec["splitLabels"] = {
+        "left": str(labels.get("left") or "BEFORE").strip()[:14],
+        "right": str(labels.get("right") or "AFTER").strip()[:14],
+    }
+    timing = spec.get("timing") or {}
+    if not isinstance(timing, dict):
+        timing = {}
+    timing.setdefault("captionDurationMs", spec.get("captionDurationMs") or 1800)
+    timing.setdefault("hookDurationMs", 3500)
+    timing.setdefault("zoomPercent", 100)
+    timing.setdefault("speed", 1.0)
+    spec["timing"] = timing
+    spec.setdefault("captionDurationMs", timing.get("captionDurationMs"))
+    if not isinstance(spec.get("mix"), dict):
+        spec["mix"] = {"bgmVolumeDb": -20, "sfxCount": 14, "outroSec": 4}
+
     clips = sorted(
         [p for p in (job_dir / "clips").glob("*") if p.suffix.lower() in VIDEO_EXTS and p.is_file()]
     ) if (job_dir / "clips").exists() else []
@@ -219,6 +436,15 @@ def run_capcut_job(
     prog: ProgressCB = progress_cb or (lambda p: None)
 
     log(f"스펙 확인 · 자막 {len(spec.get('captions') or [])}컷 · 스타일 {(spec.get('style') or {}).get('preset', '?')}")
+    tpl = spec.get("template") or "(v1.1 스타일)"
+    hook = spec.get("hook") or {}
+    if spec.get("template"):
+        log(f"포맷 {tpl} · 뱃지 '{hook.get('badge', '')}' · 훅 '{str(hook.get('title', '')).replace(chr(10), ' / ')}' "
+            f"· 강조 색 {hook.get('highlightColor', '')}")
+    timing = spec.get("timing") or {}
+    if spec.get("template"):
+        log(f"템포 · 컷당 {timing.get('captionDurationMs')}ms · 훅 유지 {timing.get('hookDurationMs')}ms "
+            f"· 줌 {timing.get('zoomPercent')}% · 배속 {timing.get('speed')}x")
     clips = [Path(p) for p in spec.get("_clipFiles") or []]
     if clips:
         total_mb = sum(p.stat().st_size for p in clips) / 1024 / 1024
@@ -302,9 +528,48 @@ def _esc_filter_path(p: str) -> str:
     return p.replace("\\", "/").replace(":", "\\:")
 
 
+def _wrap_balanced(text: str, limit: int) -> str:
+    """한 줄 길이 limit 을 넘지 않게, 줄끼리 길이를 맞춰 나눕니다(자막용)."""
+    text = re.sub(r"\s+", " ", str(text)).strip()
+    if len(text) <= limit:
+        return text
+    words = text.split(" ")
+    if len(words) < 2:
+        return "\n".join(text[i:i + limit] for i in range(0, len(text), limit))[:120]
+    k = max(2, min(3, math.ceil(len(text) / limit)))
+    target = len(text) / k
+    lines: List[str] = []
+    cur = ""
+    for idx, word in enumerate(words):
+        cand = (cur + " " + word).strip()
+        remaining_words = len(words) - idx
+        remaining_lines = k - len(lines)
+        if cur and (len(cand) > target + 1 or remaining_words < remaining_lines):
+            lines.append(cur)
+            cur = word
+        else:
+            cur = cand
+    if cur:
+        lines.append(cur)
+    out: List[str] = []
+    for line in lines:
+        while len(line) > limit + 4:
+            out.append(line[:limit + 4])
+            line = line[limit + 4:]
+        out.append(line)
+    return "\n".join(out[:4])
+
+
 def _wrap_caption(text: str, preset: str) -> str:
-    """drawtext 는 자동 줄바꿈이 없어서 스타일별 글자 수로 줄을 나눕니다."""
-    limits = {"ohora": 17, "bold": 13, "lavender": 15}
+    """drawtext 는 자동 줄바꿈이 없어서 스타일별 글자 수로 줄을 나눕니다.
+
+    템플릿(title_hook / kitsch_rec / split_compare)은 제미나이 분석값인
+    '한 줄 11자 안팎 · 최대 2줄'을 지키도록 줄을 균형있게 나눕니다.
+    """
+    limits = {"ohora": 17, "bold": 13, "lavender": 15,
+              "title_hook": 13, "kitsch_rec": 12, "split_compare": 14}
+    if preset in TEMPLATE_CAPTION:
+        return _wrap_balanced(text, limits.get(preset, 13))
     limit = limits.get(preset, 17)
     text = re.sub(r"\s+", " ", str(text)).strip()
     words = text.split(" ")
@@ -329,14 +594,26 @@ def _wrap_caption(text: str, preset: str) -> str:
     return "\n".join(lines[:4])
 
 
-def _caption_filter(index: int, start: float, end: float, style: Dict[str, Any], font: Optional[str]) -> str:
-    preset = style.get("preset") if style.get("preset") in STYLE_LAYOUT else "ohora"
-    layout = STYLE_LAYOUT[preset]
+def _caption_filters(index: int, start: float, end: float, spec: Dict[str, Any],
+                    font: Optional[str]) -> List[str]:
+    """자막 한 컷의 drawtext 필터 목록을 만듭니다.
+
+    spec.template 이 있으면 템플릿 레이아웃(TEMPLATE_CAPTION), 없으면 v1.1 의
+    스타일 프리셋(STYLE_LAYOUT)을 그대로 씁니다.
+    kitsch_rec 자막은 흰 테두리 + 검은 테두리 + 라벤더 글씨를 겹쳐 그립니다.
+    """
+    style = spec.get("style") or {}
+    template = spec.get("template")
+    if template in TEMPLATE_CAPTION:
+        layout = TEMPLATE_CAPTION[template]
+    else:
+        preset = style.get("preset") if style.get("preset") in STYLE_LAYOUT else "ohora"
+        layout = STYLE_LAYOUT[preset]
+
     parts = [f"textfile=captions/cap_{index:02d}.txt"]
     if font:
         parts.append(f"fontfile='{_esc_filter_path(font)}'")
     parts += [
-        "fontcolor=white",
         f"fontsize={layout['size']}",
         f"line_spacing={layout['line']}",
     ]
@@ -345,18 +622,156 @@ def _caption_filter(index: int, start: float, end: float, style: Dict[str, Any],
     else:
         parts.append("x=w*0.07")
     parts.append(f"y={layout['y']}")
+    enable = f"enable='between(t,{start:.3f},{end:.3f})'"
+
+    out: List[str] = []
+    ring = layout.get("ring")
+    if ring:
+        out.append("drawtext=" + ":".join(parts + ["fontcolor=white",
+                                                    f"borderw={ring[0]}", "bordercolor=white", enable]))
+        out.append("drawtext=" + ":".join(parts + ["fontcolor=black",
+                                                    f"borderw={ring[1]}", "bordercolor=black", enable]))
+        out.append("drawtext=" + ":".join(parts + [f"fontcolor={layout.get('font_color', 'white')}", enable]))
+        return out
+
+    extra = [f"fontcolor={layout.get('font_color', 'white')}"]
     if layout["box"]:
-        parts += [
-            "box=1",
-            f"boxcolor={LAVENDER}@0.95",
-            "boxborderw=20",
-        ]
+        extra += ["box=1", f"boxcolor={layout.get('box_color', LAVENDER + '@0.95')}", "boxborderw=20"]
     if layout["stroke"]:
-        parts += ["borderw=%d" % layout["stroke"], "bordercolor=black@0.92"]
+        extra += ["borderw=%d" % layout["stroke"], "bordercolor=black@0.92"]
     else:
-        parts += ["shadowcolor=black@0.45", "shadowx=0", "shadowy=3"]
-    parts.append(f"enable='between(t,{start:.3f},{end:.3f})'")
-    return "drawtext=" + ":".join(parts)
+        extra += ["shadowcolor=black@0.45", "shadowx=0", "shadowy=3"]
+    out.append("drawtext=" + ":".join(parts + extra + [enable]))
+    return out
+
+
+def _rec_filters(W: int, H: int, font: Optional[str], intro_sec: float = 1.6) -> List[str]:
+    """키치 REC 캠코더 프레임: 네 모서리 브래킷 + REC 알약 + 타임코드.
+
+    레퍼런스처럼 인트로 첫 1.5~2초만 보이고 이후엔 사라집니다.
+    """
+    en = f"enable='lt(t,{intro_sec:.2f})'"
+    pad = int(W * 0.05)
+    bw = max(4, int(W * 0.0065))
+    ax = int(W * 0.175)
+    ay = int(H * 0.078)
+    by = H - int(H * 0.072)
+    boxes = [
+        (pad, pad, ax, bw), (pad, pad, bw, ay),
+        (W - pad - ax, pad, ax, bw), (W - pad - bw, pad, bw, ay),
+        (pad, by, ax, bw), (pad, by - ay, bw, ay),
+        (W - pad - ax, by, ax, bw), (W - pad - bw, by - ay, bw, ay),
+    ]
+    out = ["drawbox=x=%d:y=%d:w=%d:h=%d:color=white@0.95:t=fill:%s" % (b + (en,)) for b in boxes]
+
+    tx = pad + int(W * 0.035)
+    ty = pad + int(H * 0.006)
+    pill = ["text=REC", f"fontsize={max(20, int(W * 0.04))}", "fontcolor=0x12101A",
+            "box=1", "boxcolor=0xCDBAFF@0.96", f"boxborderw={max(8, int(W * 0.016))}",
+            f"x={tx}:y={ty}"]
+    if font:
+        pill.insert(1, f"fontfile='{_esc_filter_path(font)}'")
+    out.append("drawtext=" + ":".join(pill + [en]))
+    out.append("drawbox=x=%d:y=%d:w=%d:h=%d:color=0xE5352B:t=fill:%s" %
+               (tx - int(W * 0.026), ty + int(H * 0.008), max(8, int(W * 0.016)), max(8, int(W * 0.016)), en))
+
+    tc = ["timecode='00\\:00\\:00\\:00'", "rate=30", f"fontsize={max(20, int(W * 0.036))}",
+          "fontcolor=0x12101A", "box=1", "boxcolor=white@0.95",
+          f"boxborderw={max(8, int(W * 0.014))}", f"x=w-tw-{pad + int(W * 0.058)}:y={ty}"]
+    if font:
+        tc.insert(1, f"fontfile='{_esc_filter_path(font)}'")
+    out.append("drawtext=" + ":".join(tc + [en]))
+    return out
+
+
+def _normalize_filter(W: int, H: int, zoom_pct: Any, speed: Any) -> str:
+    """9:16 정규화 + 컷당 퓨인(기본 108%) + 배속(기본 1.15x)."""
+    try:
+        zoom = max(1.0, float(zoom_pct or 100) / 100.0)
+    except (TypeError, ValueError):
+        zoom = 1.0
+    try:
+        sp = float(speed or 1.0)
+        if sp <= 0.2 or sp > 4:
+            sp = 1.0
+    except (TypeError, ValueError):
+        sp = 1.0
+    cw = max(2, int(round(W * zoom / 2)) * 2)
+    ch = max(2, int(round(H * zoom / 2)) * 2)
+    chain = (f"scale={cw}:{ch}:force_original_aspect_ratio=increase,crop={cw}:{ch},"
+             f"scale={W}:{H}:flags=lanczos,fps=30,setsar=1")
+    if abs(sp - 1.0) > 0.001:
+        chain += f",setpts=PTS/{sp:.3f}"
+    return chain
+
+
+def _render_split_segments(ff: str, spec: Dict[str, Any], captions: List[str], work: Path,
+                           log: LogCB, prog: ProgressCB, W: int, H: int) -> List[Path]:
+    """2분할 비교 포맷: 다크 도트 배경 + 좌우 카드(왼쪽=홀수 클립, 오른쪽=짝수 클립)."""
+    clips = [Path(p) for p in spec.get("_clipFiles") or []]
+    timing = spec.get("timing") or {}
+    per = max(0.8, float(timing.get("captionDurationMs") or 1800) / 1000.0)
+    labels = spec.get("splitLabels") or {}
+    font_b = font_path(bold=True)
+    font_r = font_path(bold=False) or font_b
+
+    lab_dir = work / "labels"
+    lab_dir.mkdir(parents=True, exist_ok=True)
+    (lab_dir / "left.txt").write_text(labels.get("left") or "BEFORE", encoding="utf-8")
+    (lab_dir / "right.txt").write_text(labels.get("right") or "AFTER", encoding="utf-8")
+
+    cw, ch = 466, 1032          # 카드 안 클립 크기
+    lx, rx, cy = 57, 561, 303   # 좌/우 카드 위치
+
+    dots = []
+    step = 128
+    for yy in range(step // 2, H, step):
+        for xx in range(step // 2, W, step):
+            dots.append(f"drawbox=x={xx}:y={yy}:w=5:h=5:color=white@0.10:t=fill")
+    dot_chain = ",".join(dots) if dots else "null"
+
+    segs: List[Path] = []
+    for i in range(len(captions)):
+        li = i * 2 if i * 2 < len(clips) else (0 if clips else -1)
+        ri = i * 2 + 1 if i * 2 + 1 < len(clips) else li
+        dst = work / "clips" / f"split_{i:02d}.mp4"
+        cmd = [ff, "-y", "-f", "lavfi", "-i", f"color=c=0x15151A:s={W}x{H}:d={per:.2f}:r=30"]
+        for idx in (li, ri):
+            if idx >= 0:
+                cmd += ["-i", str(clips[idx])]
+            else:
+                cmd += ["-f", "lavfi", "-i", f"color=c=0x221E33:s={cw}x{ch}:d={per:.2f}:r=30"]
+        cmd += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
+
+        fc = [
+            f"[1:v]scale={cw}:{ch}:force_original_aspect_ratio=increase,crop={cw}:{ch},fps=30,setsar=1[l]",
+            f"[2:v]scale={cw}:{ch}:force_original_aspect_ratio=increase,crop={cw}:{ch},fps=30,setsar=1[r]",
+            f"[0:v]{dot_chain}[bg]",
+            f"[bg][l]overlay={lx}:{cy}[a]",
+            f"[a][r]overlay={rx}:{cy}[b]",
+        ]
+        deco = [
+            f"drawbox=x={lx - 7}:y={cy - 7}:w={cw + 14}:h={ch + 14}:color=white@0.92:t=6",
+            f"drawbox=x={rx - 7}:y={cy - 7}:w={cw + 14}:h={ch + 14}:color=white@0.92:t=6",
+        ]
+        for name, cx in (("left", lx), ("right", rx)):
+            part = [f"textfile=labels/{name}.txt", "fontcolor=white",
+                    f"fontsize={max(24, int(W * 0.032))}",
+                    "box=1", "boxcolor=0x12101A@0.95", f"boxborderw={max(8, int(W * 0.014))}",
+                    f"x={cx + cw // 2}-text_w/2", f"y={cy - int(H * 0.042)}"]
+            if font_b:
+                part.insert(1, f"fontfile='{_esc_filter_path(font_b)}'")
+            deco.append("drawtext=" + ":".join(part))
+        fc.append("[b]" + ",".join(deco) + "[o]")
+
+        cmd += ["-filter_complex", ";".join(fc), "-map", "[o]", "-map", "3:a", "-t", f"{per:.3f}",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(dst)]
+        _run(cmd, log, cwd=work, timeout=600)
+        segs.append(dst)
+        prog(10 + int(48 * (i + 1) / max(1, len(captions))))
+        log(f"  2분할 컷 {i + 1}/{len(captions)} 완료")
+    return segs
 
 
 def _render_with_ffmpeg(job_dir: Path, spec: Dict[str, Any], log: LogCB, prog: ProgressCB) -> Path:
@@ -369,9 +784,12 @@ def _render_with_ffmpeg(job_dir: Path, spec: Dict[str, Any], log: LogCB, prog: P
         d.mkdir(parents=True, exist_ok=True)
 
     captions = [str(c) for c in spec["captions"]]
+    template = spec.get("template") if spec.get("template") in TEMPLATES else ""
     preset_now = (spec.get("style") or {}).get("preset", "ohora")
+    wrap_key = template or preset_now
+    timing = spec.get("timing") or {}
     for i, cap in enumerate(captions):
-        (caps_dir / f"cap_{i:02d}.txt").write_text(_wrap_caption(cap, preset_now), encoding="utf-8")
+        (caps_dir / f"cap_{i:02d}.txt").write_text(_wrap_caption(cap, wrap_key), encoding="utf-8")
 
     src_clips = [Path(p) for p in spec.get("_clipFiles") or []]
     res = spec.get("resolution") or {}
@@ -386,7 +804,7 @@ def _render_with_ffmpeg(job_dir: Path, spec: Dict[str, Any], log: LogCB, prog: P
             ff, "-y", "-i", str(src),
             "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
             "-filter_complex",
-            f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps=30,setsar=1[v]",
+            f"[0:v]{_normalize_filter(W, H, timing.get('zoomPercent'), timing.get('speed'))}[v]",
             "-map", "[v]", "-map", "1:a",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
@@ -425,21 +843,42 @@ def _render_with_ffmpeg(job_dir: Path, spec: Dict[str, Any], log: LogCB, prog: P
     _run([ff, "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", str(base)], log, cwd=work)
     prog(62)
 
+    # 2분할 비교는 클립을 좌우 카드로 합성해 base 를 따로 만듭니다.
+    if template == "split_compare":
+        log("2분할 비교 레이아웃으로 컷을 만듭니다…")
+        split_segs = _render_split_segments(ff, spec, captions, work, log, prog, W, H)
+        if split_segs:
+            list_file.write_text(
+                "\n".join(f"file 'clips/{p.name}'" for p in split_segs) + "\n", encoding="utf-8"
+            )
+            _run([ff, "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", str(base)], log, cwd=work)
+            prog(62)
+
     total = _probe_duration(base)
     if not total or total <= 0:
         total = max(1.0, len(captions) * 2.5)
     log(f"전체 길이 {total:.1f}초 · 자막 {len(captions)}컷")
 
     # 자막
-    font = font_path(bold=(spec.get("style") or {}).get("preset") in ("bold", "lavender"))
-    if not font:
+    font_b = font_path(bold=True)
+    font_r = font_path(bold=False) or font_b
+    if not font_r:
         log("한글 폰트를 찾지 못해 자막 없이 렌더합니다. REELS_FONT 환경변수로 폰트 경로를 지정할 수 있어요.")
     seg = total / len(captions)
-    filters = []
+    filters: List[str] = []
+    if template == "title_hook":
+        hook_ass = _write_hook_ass(work, spec, W, H, total, font_b, font_r)
+        if hook_ass:
+            log(f"훅 타이틀(뱃지 + 2줄 · 강조 단어 컬러) 굽기: {hook_ass}")
+            filters.append("ass=" + hook_ass)
+        else:
+            log("훅 타이틀이 비어 있어 본문 자막만 굽습니다.")
+    if template == "kitsch_rec":
+        filters.extend(_rec_filters(W, H, font_b))
     for i in range(len(captions)):
         start = i * seg
         end = (i + 1) * seg
-        filters.append(_caption_filter(i, start, end, spec.get("style") or {}, font))
+        filters.extend(_caption_filters(i, start, end, spec, font_r))
 
     out = job_dir / "output.mp4"
     log("자막을 굽고 mp4를 만듭니다…")

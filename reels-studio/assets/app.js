@@ -19,11 +19,30 @@
     script: 'rs.script',
     captions: 'rs.captions',
     seen: 'rs.seen',
-    cutMs: 'rs.cutMs'
+    cutMs: 'rs.cutMs',
+    template: 'rs.template',
+    hook: 'rs.hook',
+    split: 'rs.split',
+    pace: 'rs.pace'
   };
 
-  var CUT_MS = 2500;
+  var CUT_MS = 1800;
+  var HOOK_MS = 3500;
+  var ZOOM_PCT = 108;
+  var SPEED = 1.15;
   var MAX_CLIPS = 12;
+
+  /* ── 레퍼런스 3종 템플릿 (제미나이 영상 분석 기반) ── */
+  var TEMPLATES = {
+    title_hook: { key: 'title_hook', name: '훅 타이틀+자막', desc: '2층 타이틀 · 중앙 자막' },
+    kitsch_rec: { key: 'kitsch_rec', name: '키치 REC', desc: '캠코더 프레임 · 라벤더 자막' },
+    split_compare: { key: 'split_compare', name: '2분할 비교', desc: '좌우 카드 · 하단 박스 자막' }
+  };
+  var HIGHLIGHTS = [
+    { color: '#C4B5FD', name: '라벤더' },
+    { color: '#FFA726', name: '오렌지' },
+    { color: '#FFF176', name: '연노랑' }
+  ];
 
   /* ── 자막 스타일 정의(화면 CSS와 PC 엔진이 같은 이름을 씀) ── */
   var STYLES = {
@@ -42,6 +61,7 @@
   };
 
   var DEMO_SCRIPT = '속눈썹펌 3주 차. 아침 화장 시간이 5분에서 2분으로 줄었어요.';
+  var DEMO_HOOK = { badge: '원장님 필독', title: '일주일 2시간에\n릴스 *10개*', color: '#FFA726' };
   var DEMO_CAPTIONS = [
     '속눈썹펌 3주 차',
     '아침 5분이 2분으로',
@@ -63,50 +83,62 @@
   ];
   var PRESETS = {
     'lash|before': {
+      hook: { badge: '속눈썹펌', title: '아침 5분이\n*2분*으로', color: '#FFA726' },
       script: ['속눈썹펌 하고 화장 순서가 바뀌었어요.', '마스카라 없이도 눈이 떠 있어서 아침 5분이 2분으로 줄었습니다.', '이번 주 예약은 프로필 링크에서'],
       captions: ['속눈썹펌 3주 차', '마스카라 없이 눈이 떠 있어요', '아침 5분이 2분으로', '예약은 프로필 링크']
     },
     'lash|care': {
+      hook: { badge: '유지력 꿀팁', title: '속눈썹펌\n*오래* 가는 법', color: '#C4B5FD' },
       script: ['속눈썹펌이 오래 가는 사람은 세안이 달라요.', '눈은 비비지 말고, 오일 클렌저 대신 워터 타입으로만 닦아 주세요.', '관리법이 궁금하면 DM 주세요'],
       captions: ['속눈썹펌 오래 가는 법', '눈은 비비지 않아요', '오일클렌저 대신 워터타입', '궁금하면 DM 주세요']
     },
     'lash|open': {
+      hook: { badge: '이번 주 오픈', title: '이번 주\n*자리* 열었어요', color: '#FFF176' },
       script: ['이번 주 속눈썹펌 자리 열었어요.', '평일 오전 두 자리, 퇴근 후 한 자리 남았어요.', '프로필 링크에서 바로 예약'],
       captions: ['이번 주 자리 열었어요', '평일 오전 두 자리', '퇴근 후 한 자리', '프로필 링크에서 예약']
     },
     'brow|before': {
+      hook: { badge: '눈썹 반영구', title: '눈썹 그리는\n*10분*이 사라짐', color: '#FFA726' },
       script: ['눈썹 때문에 화장 10분 걸리던 분.', '눈썹 결만 살려서 그렸더니 아침에 눈썹 그리는 시간이 없어졌어요.', '디자인 상담은 DM으로 주세요'],
       captions: ['눈썹 그리는 시간 10분', '결만 살린 자연눈썹', '아침엔 손 안 대도 돼요', '상담은 DM 주세요']
     },
     'brow|care': {
+      hook: { badge: '한 달 차', title: '각질은\n*뜯지* 마세요', color: '#C4B5FD' },
       script: ['반영구 눈썹, 한 달 차에 하는 관리예요.', '각질은 손으로 뜯지 말고, 자외선 차단만 꾸준히 해 주세요.', '리터치 문의는 프로필 링크'],
       captions: ['반영구 눈썹 한 달 차', '각질은 뜯지 마세요', '자외선 차단만 꾸준히', '리터치는 프로필 링크']
     },
     'brow|open': {
+      hook: { badge: '12월 오픈', title: '12월 눈썹\n*예약* 오픈', color: '#FFF176' },
       script: ['12월 눈썹 반영구 예약 받아요.', '첫 상담 30분, 디자인 잡고 바로 시술 들어갑니다.', '프로필 링크에서 날짜 확인'],
       captions: ['12월 예약 오픈', '첫 상담 30분', '디자인 잡고 바로 시술', '프로필 링크에서 확인']
     },
     'lip|before': {
+      hook: { badge: '입술 반영구', title: '립스틱 없이\n*살아나는* 입술', color: '#FFA726' },
       script: ['입술 색, 립스틱 없이 살아나는 법이에요.', '핏기만 올려서 촉촉해 보이게, 붓기는 이틀이면 가라앉아요.', '상담은 DM으로 편하게 주세요'],
       captions: ['립스틱 없이 사는 입술', '핏기만 올렸어요', '붓기는 이틀이면 끝', '상담은 DM 주세요']
     },
     'lip|care': {
+      hook: { badge: '보습이 답', title: '입술 반영구\n*오래* 가는 법', color: '#C4B5FD' },
       script: ['입술 반영구 오래 가려면 보습이 답이에요.', '시술 후 일주일은 립밤만, 뜨거운 국물은 식혀서 드세요.', '관리 문의는 프로필 링크'],
       captions: ['입술 반영구 오래 가는 법', '일주일은 립밤만', '뜨거운 건 식혀서', '문의는 프로필 링크']
     },
     'lip|open': {
+      hook: { badge: '마지막 자리', title: '이번 달\n*마지막* 자리', color: '#FFF176' },
       script: ['이번 달 입술 반영구 마지막 자리예요.', '오전 시간대 한 자리만 남았어요.', '프로필 링크에서 예약'],
       captions: ['이번 달 마지막 자리', '오전 한 자리 남았어요', '예약은 프로필 링크']
     },
     'scalp|before': {
+      hook: { badge: '두피타투', title: 'M자 라인\n*채웠어요*', color: '#FFA726' },
       script: ['M자 탈모 고민, 두피타투 전후예요.', '머리 라인만 채워도 얼굴형이 달라 보여요.', '상담은 DM으로 주세요'],
       captions: ['M자 라인 두피타투', '머리카락처럼 채웠어요', '얼굴형이 달라 보여요', '상담은 DM 주세요']
     },
     'scalp|care': {
+      hook: { badge: '일주일 관리', title: '두피타투\n*첫 사흘* 주의', color: '#C4B5FD' },
       script: ['두피타투 하고 일주일, 이건 꼭 지켜 주세요.', '첫 사흘은 머리 감지 말고, 그 뒤엔 미지근한 물로만 감으세요.', '관리법 문의는 프로필 링크'],
       captions: ['두피타투 일주일 관리', '첫 사흘은 머리 감지 말기', '이후엔 미지근한 물로', '문의는 프로필 링크']
     },
     'scalp|open': {
+      hook: { badge: '12월 예약', title: '두피타투\n*예약* 오픈', color: '#FFF176' },
       script: ['두피타투 12월 예약 열었어요.', '상담 20분, 시술 2시간 반이면 끝나요.', '프로필 링크에서 날짜 보기'],
       captions: ['12월 두피타투 예약', '상담 20분 · 시술 2시간 반', '프로필 링크에서 날짜']
     }
@@ -126,19 +158,30 @@
     '- 찾은 스크립트가 있으면 bridge/capcut_worker.py 의 CAPCUT 어댑터 부분에 연결해 줘.',
     '  호출 규약은 run_capcut_job(job_dir, spec, log_cb) 하나야.',
     '  - job_dir 안에 clips/ (업로드된 세로 클립들) 와 spec.json 이 있어.',
-    '  - spec 에는 captions(컷별 자막 배열), style(프리셋 이름 ohora|bold|lavender + position/weight/stroke/badge), ratio "9:16", resolution 1080x1920 이 들어 있어.',
+    '  - spec 에는 captions(컷별 자막 배열), style(프리셋 이름 ohora|bold|lavender + position/weight/stroke/badge), template(title_hook|kitsch_rec|split_compare), hook({badge,title,highlightColor}), splitLabels({left,right}), timing({captionDurationMs,hookDurationMs,zoomPercent,speed}), mix({bgmVolumeDb,sfxCount,outroSec}), ratio "9:16", resolution 1080x1920 이 들어 있어.',
     '  - 완성된 mp4는 job_dir/output.mp4 로 저장해 줘.',
     '- 기존 스크립트를 고칠 때는 원본을 먼저 백업하고, 내 프로젝트 파일은 지우지 마.',
     '- 연결할 스크립트가 없으면 그대로 두고, 브릿지가 ffmpeg 폴백으로 렌더링하게 해 둬(자동 선택).',
     '',
-    '## 3. 실행',
+    '## 3. 편집 공식 (레퍼런스 릴스 3편 분석값 · 캡컷 초안에 그대로 적용)',
+    '- spec.template 로 인트로/화면 구성을 나눠.',
+    '  · title_hook: 상단에 작은 뱃지(hook.badge) + 2줄 훅 타이틀(hook.title, hook.highlightColor 로 *강조* 단어만 색) — spec.timing.hookDurationMs(기본 3.5초) 동안 유지하고 그 뒤엔 페이드아웃. 본문 자막은 화면 중앙 56% 지점.',
+    '  · kitsch_rec: 첫 1.5초만 캠코더 프레임(네 모서리 브래킷 + 라벤더 REC 뱃지 + 타임코드 00:00:SS:FF). 자막은 라벤더 글씨 + 흰/검정 이중 외곽선.',
+    '  · split_compare: 다크 도트 배경 위 좌우 2분할 카드(왼쪽=홀수 클립, 오른쪽=짝수 클립, 위에 splitLabels.left/right 탭). 자막은 하단 76% 반투명 검정 박스 + 라벤더 글씨.',
+    '- 템포: 컷 평균 3.2초, 첫 3초에 2컷(훅 → 바로 전환). 클립 배속 spec.timing.speed(기본 1.15x), 컷마다 spec.timing.zoomPercent(기본 108%) 줌인. 자막 1장 당 spec.timing.captionDurationMs(기본 1.8초), 한 줄 11자(1080 기준 64px).',
+    '- 자막 규칙: 1~2줄, 흰색 글씨 + 검은 외곽선(또는 반투명 검정 박스). 한 문장에서 색을 바꾸는 단어는 1~2개(중요 명사·숫자)만.',
+    '- 오디오: BGM 은 나레이션보다 mix.bgmVolumeDb(-20dB) 낮게 덕킹. 효과음은 35~45초 기준 mix.sfxCount(14개) — 컷 전환·카드 등장·강조 지점에만.',
+    '- 마무리: 마지막 mix.outroSec(3~5초)는 CTA(댓글 키워드·저장·팔로우)와 로고 여백으로.',
+    '- 이건 \'있으면 좋은 것\'이 아니라 초안 기본값이야. 캡컷에서 이미 같은 값을 쓰고 있으면 그대로 두고, 다른 값이면 spec 값을 우선해.',
+    '',
+    '## 4. 실행',
     '- start_bridge.bat 을 실행해(파이썬이 없으면 안내에 따라 설치).',
     '- 서버는 8787 포트, .env 의 BRIDGE_TOKEN 으로 인증해.',
     '- https 주소가 필요해. cloudflared 가 있으면: cloudflared tunnel --url http://localhost:8787',
     '  없으면 winget install --id Cloudflare.cloudflared 로 설치를 제안하고 설치 후 다시 실행해.',
     '- CORS 는 https://cateyegirl90-ship-it.github.io 에서 오는 요청을 허용해 둬.',
     '',
-    '## 4. 확인하고 나에게 알려주기',
+    '## 5. 확인하고 나에게 알려주기',
     '- curl <터널주소>/health 가 {"ok":true,...} 를 돌려주는지 확인.',
     '- 샘플 작업 1건을 만들어 POST /api/jobs 로 자막 스펙을 보내고, GET /api/jobs/{id} 가 done 이 되며 /download 로 mp4가 받아지는지 확인.',
     '- 마지막에 아래 두 줄을 그대로 출력해 줘. 내가 폰 앱에 붙여넣을 거야.',
@@ -160,6 +203,12 @@
     activeClip: 0,
     jobs: [],
     cutMs: CUT_MS,
+    template: 'title_hook',
+    hook: { badge: DEMO_HOOK.badge, title: DEMO_HOOK.title, color: DEMO_HOOK.color },
+    splitLabels: { left: '시술 전', right: '시술 후' },
+    hookMs: HOOK_MS,
+    zoomPct: ZOOM_PCT,
+    speed: SPEED,
     preset: { treatment: '', purpose: '' },
     preview: { playing: true, index: 0, elapsed: 0, timer: null, videoEl: null, mediaKey: null },
     currentJob: null
@@ -223,6 +272,29 @@
     el.copyHint = $('#copyHint');
     el.toast = $('#toast');
     el.modal = $('#modal');
+    el.templateList = $('#templateList');
+    el.templateName = $('#templateName');
+    el.hookFields = $('#hookFields');
+    el.hookBadge = $('#hookBadge');
+    el.hookTitle = $('#hookTitle');
+    el.hookColors = $('#hookColors');
+    el.hookHint = $('#hookHint');
+    el.splitFields = $('#splitFields');
+    el.splitLeft = $('#splitLeft');
+    el.splitRight = $('#splitRight');
+    el.frameHook = $('#frameHook');
+    el.hookBadgeOut = $('#hookBadgeOut');
+    el.hookTitleOut = $('#hookTitleOut');
+    el.frameRec = $('#frameRec');
+    el.recTimecode = $('#recTimecode');
+    el.frameSplit = $('#frameSplit');
+    el.splitShotLeft = $('#splitShotLeft');
+    el.splitShotRight = $('#splitShotRight');
+    el.splitLabelLeft = $('#splitLabelLeft');
+    el.splitLabelRight = $('#splitLabelRight');
+    el.paceZoom = $('#paceZoom');
+    el.paceSpeed = $('#paceSpeed');
+    el.paceHook = $('#paceHook');
   }
 
   /* ── 저장 ── */
@@ -320,6 +392,121 @@
     state.preview.videoEl = null;
   }
 
+  /* ── 템플릿 · 훅 타이틀 · REC · 2분할 ── */
+  function hookLines() {
+    return String(state.hook.title || '').split('\n')
+      .map(function (l) { return l.replace(/\s+/g, ' ').trim(); })
+      .filter(function (l) { return l.length > 0; })
+      .slice(0, 2);
+  }
+
+  function hookTextLines() { return hookLines(); }
+
+  function fillHookLine(node, line, color) {
+    line.split(/(\*[^*]+\*)/).forEach(function (part) {
+      if (!part) return;
+      if (/^\*[^*]+\*$/.test(part)) {
+        var b = document.createElement('b');
+        b.textContent = part.slice(1, -1);
+        b.style.color = color;
+        node.appendChild(b);
+      } else {
+        node.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function pad2(n) { return ('0' + n).slice(-2); }
+
+  function paintTimecode() {
+    if (!el.recTimecode) return;
+    var frames = Math.floor((state.preview.elapsed || 0) / 1000 * 30);
+    var ff = frames % 30;
+    var ss = Math.floor(frames / 30) % 60;
+    var mm = Math.floor(frames / 1800) % 60;
+    el.recTimecode.textContent = '00:' + pad2(mm) + ':' + pad2(ss) + ':' + pad2(ff);
+  }
+
+  function updateHookVisibility() {
+    if (el.frameHook) {
+      var hide = state.hookMs > 0 && (state.preview.elapsed || 0) > state.hookMs;
+      el.frameHook.classList.toggle('is-out', !!hide);
+    }
+    if (el.frameRec) {
+      el.frameRec.classList.toggle('is-out', (state.preview.elapsed || 0) > 1600);
+    }
+  }
+
+  function paintHook() {
+    if (!el.frameHook) return;
+    var on = state.template === 'title_hook';
+    var lines = hookLines();
+    var badge = String(state.hook.badge || '').trim();
+    el.frameHook.hidden = !on;
+    el.phoneFrame.classList.toggle('hook-on', on && (badge.length > 0 || lines.length > 0));
+    el.phoneFrame.style.setProperty('--hook-color', state.hook.color);
+    el.hookBadgeOut.hidden = !badge;
+    el.hookBadgeOut.textContent = badge;
+    el.hookTitleOut.innerHTML = '';
+    lines.forEach(function (line) {
+      var s = document.createElement('span');
+      s.className = 'hook-line';
+      fillHookLine(s, line, state.hook.color);
+      el.hookTitleOut.appendChild(s);
+    });
+    el.hookTitleOut.hidden = lines.length === 0;
+  }
+
+  function splitPairClips() {
+    var caps = getCaptions();
+    var i = caps.length ? Math.min(state.preview.index, caps.length - 1) : 0;
+    var left = state.clips[i * 2] || state.clips[0] || null;
+    var right = state.clips[i * 2 + 1] || state.clips[1] || left;
+    return [left, right];
+  }
+
+  function fillShot(node, clip, fallback) {
+    if (!node) return;
+    node.innerHTML = '';
+    if (!clip) {
+      node.className = 'split-shot sg' + (fallback % 3);
+      node.style.backgroundImage = '';
+      return;
+    }
+    node.className = 'split-shot' + (clip.kind === 'sample' ? ' sg' + (clip.variant % 3) : '');
+    node.style.backgroundImage = clip.thumb ? 'url(' + clip.thumb + ')' : '';
+    if (clip.kind === 'video' && clip.url) {
+      var v = document.createElement('video');
+      v.src = clip.url;
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      node.appendChild(v);
+      v.play().catch(function () {});
+    }
+  }
+
+  function paintSplit() {
+    if (!el.frameSplit) return;
+    var pair = splitPairClips();
+    fillShot(el.splitShotLeft, pair[0], 0);
+    fillShot(el.splitShotRight, pair[1], 1);
+    el.splitLabelLeft.textContent = (state.splitLabels.left || '').trim() || 'BEFORE';
+    el.splitLabelRight.textContent = (state.splitLabels.right || '').trim() || 'AFTER';
+  }
+
+  function paintTemplateLayers() {
+    el.phoneFrame.dataset.template = state.template;
+    el.frameSplit.hidden = state.template !== 'split_compare';
+    el.frameRec.hidden = state.template !== 'kitsch_rec';
+    el.frameMedia.hidden = state.template === 'split_compare';
+    if (state.template === 'split_compare') paintSplit();
+    paintHook();
+    paintTimecode();
+    updateHookVisibility();
+  }
+
   function paintCaption(animate) {
     var caps = getCaptions();
     var style = STYLES[state.style];
@@ -327,6 +514,7 @@
     el.frameStyleName.textContent = style.name;
 
     setMediaFor(mediaClipIndex());
+    paintTemplateLayers();
 
     var text = caps.length ? caps[Math.min(state.preview.index, caps.length - 1)] : '자막을 적으면 여기에 바로 보여요';
     var apply = function () {
@@ -380,6 +568,8 @@
       }
     }
     el.frameProgress.style.width = ((state.preview.elapsed % cutMs) / cutMs * 100) + '%';
+    paintTimecode();
+    updateHookVisibility();
   }
 
   function startPreview() {
@@ -621,6 +811,12 @@
     el.scriptInput.value = p.script.join('\n');
     el.captionInput.value = p.captions.join('\n');
     el.cutCount.textContent = p.captions.length + '컷';
+    if (p.hook) {
+      state.hook = { badge: p.hook.badge, title: p.hook.title, color: p.hook.color };
+      el.hookBadge.value = state.hook.badge;
+      el.hookTitle.value = state.hook.title;
+      setHookColor(state.hook.color);
+    }
     state.preview.index = 0;
     state.preview.elapsed = 0;
     paintCaption(false);
@@ -744,6 +940,64 @@
     renderClips();
     paintCaption(false);
     if (totalBytes > 120 * 1024 * 1024) toast('파일이 커서 업로드에 시간이 걸릴 수 있어요');
+  }
+
+  /* ── 템플릿 선택 ── */
+  function setTemplate(key) {
+    if (!TEMPLATES[key]) return;
+    var before = state.template;
+    state.template = key;
+    state.preview.elapsed = 0;
+    $$('.tpl').forEach(function (b) {
+      var on = b.dataset.template === key;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    el.templateName.textContent = TEMPLATES[key].name;
+    el.hookFields.hidden = key !== 'title_hook';
+    el.splitFields.hidden = key !== 'split_compare';
+    el.hookHint.textContent = key === 'title_hook'
+      ? '훅 타이틀은 앞 ' + (state.hookMs ? (state.hookMs / 1000).toFixed(1) + '초' : '내내') + ' 화면 위에 떠요. *단어* 로 감싸면 그 단어만 강조색이 돼요.'
+      : '훅 타이틀·뱃지는 훅 타이틀+자막 포맷에서 써요. 이 포맷은 자막 표정만 바뀌어요.';
+    paintCaption(false);
+    save(LS.template, key);
+    if (before !== key) toast(TEMPLATES[key].name + ' 포맷으로 바꿨어요');
+  }
+
+  function setHookColor(color) {
+    var hit = null;
+    HIGHLIGHTS.forEach(function (h) { if (h.color.toLowerCase() === String(color).toLowerCase()) hit = h; });
+    state.hook.color = hit ? hit.color : color;
+    $$('.hl-chip').forEach(function (b) {
+      var on = b.dataset.color.toLowerCase() === state.hook.color.toLowerCase();
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    paintHook();
+    saveHook();
+  }
+
+  function saveHook() { save(LS.hook, state.hook); }
+
+  function savePace() {
+    save(LS.pace, { zoom: state.zoomPct, speed: state.speed, hookMs: state.hookMs });
+  }
+
+  function paintPace() {
+    if (!el.paceZoom) return;
+    var zoomOn = state.zoomPct > 100;
+    el.paceZoom.classList.toggle('is-active', zoomOn);
+    el.paceZoom.setAttribute('aria-pressed', zoomOn ? 'true' : 'false');
+    el.paceZoom.textContent = zoomOn ? '컷당 줌 ' + state.zoomPct + '%' : '컷당 줌 끔';
+    var spOn = state.speed > 1.001;
+    el.paceSpeed.classList.toggle('is-active', spOn);
+    el.paceSpeed.setAttribute('aria-pressed', spOn ? 'true' : 'false');
+    el.paceSpeed.textContent = '배속 ' + (spOn ? String(state.speed) : '1.0') + 'x';
+    var holdOn = state.hookMs > 0;
+    el.paceHook.classList.toggle('is-active', holdOn);
+    el.paceHook.setAttribute('aria-pressed', holdOn ? 'true' : 'false');
+    el.paceHook.textContent = holdOn ? '훅 ' + (state.hookMs / 1000).toFixed(1) + '초' : '훅 끝까지';
+    updateHookVisibility();
   }
 
   /* ── 스타일 ── */
@@ -901,11 +1155,28 @@
     var st = STYLES[state.style];
     return {
       app: 'reels-studio',
-      version: 1,
+      version: 2,
       title: (captions[0] || '릴스').slice(0, 60),
       script: el.scriptInput.value.trim(),
       captions: captions,
       style: Object.assign({ preset: st.key, name: st.name, desc: st.desc }, st.props),
+      template: state.template,
+      hook: {
+        badge: String(state.hook.badge || '').trim(),
+        title: hookTextLines().join('\n'),
+        highlightColor: state.hook.color
+      },
+      splitLabels: {
+        left: String(state.splitLabels.left || '').trim(),
+        right: String(state.splitLabels.right || '').trim()
+      },
+      timing: {
+        captionDurationMs: state.cutMs || CUT_MS,
+        hookDurationMs: state.hookMs,
+        zoomPercent: state.zoomPct,
+        speed: state.speed
+      },
+      mix: { bgmVolumeDb: -20, sfxCount: 14, outroSec: 4 },
       ratio: '9:16',
       resolution: { width: 1080, height: 1920 },
       captionDurationMs: state.cutMs || CUT_MS,
@@ -1316,6 +1587,52 @@
       if (b) setCutMs(Number(b.dataset.ms));
     });
 
+    el.templateList.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.tpl');
+      if (b) setTemplate(b.dataset.template);
+    });
+    el.hookBadge.addEventListener('input', function () {
+      state.hook.badge = el.hookBadge.value;
+      paintHook();
+      saveHook();
+    });
+    el.hookTitle.addEventListener('input', function () {
+      state.hook.title = el.hookTitle.value;
+      paintHook();
+      saveHook();
+    });
+    el.hookColors.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.hl-chip');
+      if (b) setHookColor(b.dataset.color);
+    });
+    el.splitLeft.addEventListener('input', function () {
+      state.splitLabels.left = el.splitLeft.value;
+      paintSplit();
+      save(LS.split, state.splitLabels);
+    });
+    el.splitRight.addEventListener('input', function () {
+      state.splitLabels.right = el.splitRight.value;
+      paintSplit();
+      save(LS.split, state.splitLabels);
+    });
+    el.paceZoom.addEventListener('click', function () {
+      state.zoomPct = state.zoomPct > 100 ? 100 : ZOOM_PCT;
+      paintPace();
+      savePace();
+    });
+    el.paceSpeed.addEventListener('click', function () {
+      state.speed = state.speed > 1.001 ? 1 : SPEED;
+      paintPace();
+      savePace();
+    });
+    el.paceHook.addEventListener('click', function () {
+      state.hookMs = state.hookMs > 0 ? 0 : HOOK_MS;
+      state.preview.elapsed = 0;
+      paintPace();
+      savePace();
+      setTemplate(state.template);
+    });
+
     el.presetList.addEventListener('click', function (ev) {
       var b = ev.target.closest('.preset');
       if (b) setStyle(b.dataset.style, true);
@@ -1409,6 +1726,29 @@
     state.style = STYLES[load(LS.style, 'ohora')] ? load(LS.style, 'ohora') : 'ohora';
     state.script = load(LS.script, '');
     state.cutMs = Number(load(LS.cutMs, String(CUT_MS))) || CUT_MS;
+    state.template = TEMPLATES[load(LS.template, 'title_hook')] ? load(LS.template, 'title_hook') : 'title_hook';
+    var hookSaved = loadJSON(LS.hook, null);
+    if (hookSaved && typeof hookSaved === 'object') {
+      state.hook = {
+        badge: typeof hookSaved.badge === 'string' ? hookSaved.badge : DEMO_HOOK.badge,
+        title: typeof hookSaved.title === 'string' ? hookSaved.title : DEMO_HOOK.title,
+        color: hookSaved.color || DEMO_HOOK.color
+      };
+    }
+    var splitSaved = loadJSON(LS.split, null);
+    if (splitSaved && typeof splitSaved === 'object') {
+      state.splitLabels = {
+        left: typeof splitSaved.left === 'string' ? splitSaved.left : '시술 전',
+        right: typeof splitSaved.right === 'string' ? splitSaved.right : '시술 후'
+      };
+    }
+    var paceSaved = loadJSON(LS.pace, null);
+    if (paceSaved && typeof paceSaved === 'object') {
+      state.zoomPct = Number(paceSaved.zoom) || 0;
+      if (state.zoomPct <= 0) state.zoomPct = 100;
+      state.speed = Number(paceSaved.speed) || 1;
+      state.hookMs = paceSaved.hookMs === 0 ? 0 : (Number(paceSaved.hookMs) || HOOK_MS);
+    }
     var caps = load(LS.captions, '');
 
     var seen = load(LS.seen, '0') === '1';
@@ -1441,6 +1781,10 @@
     setStyle(state.style, false);
     paintCutDur();
     renderPresetChips();
+    el.hookBadge.value = state.hook.badge || '';
+    el.hookTitle.value = state.hook.title || '';
+    setTemplate(state.template);
+    paintPace();
     renderClips();
     paintCaption(false);
     renderConn();
