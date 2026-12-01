@@ -1,7 +1,7 @@
 /* 살롱킥 릴스 스튜디오 · 서비스 워커
    화면(HTML)은 네트워크 우선, 정적 자산은 캐시 우선으로 두어
    PC에서 고친 내용이 바로 반영되면서도 홈화면 앱은 오프라인에서도 열립니다. */
-const VERSION = 'rs-v1.0.3';
+const VERSION = 'rs-v1.1.0';
 const PRECACHE = [
   './',
   './index.html',

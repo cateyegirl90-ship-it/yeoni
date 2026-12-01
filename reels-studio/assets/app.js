@@ -18,7 +18,8 @@
     style: 'rs.style',
     script: 'rs.script',
     captions: 'rs.captions',
-    seen: 'rs.seen'
+    seen: 'rs.seen',
+    cutMs: 'rs.cutMs'
   };
 
   var CUT_MS = 2500;
@@ -48,7 +49,68 @@
     '이번 주 예약은 프로필 링크'
   ].join('\n');
 
-  /* ── 클로드코드에 붙여넣을 프롬프트 ── */
+  /* ── 시술 × 목적 1탭 프리셋 (대본 3줄 + 자막 컷) ── */
+  var TREATMENTS = [
+    { key: 'lash', name: '속눈썹펌' },
+    { key: 'brow', name: '눈썹 반영구' },
+    { key: 'lip', name: '입술 반영구' },
+    { key: 'scalp', name: '두피타투' }
+  ];
+  var PURPOSES = [
+    { key: 'before', name: '시술 전후' },
+    { key: 'care', name: '유지력·관리' },
+    { key: 'open', name: '예약 오픈' }
+  ];
+  var PRESETS = {
+    'lash|before': {
+      script: ['속눈썹펌 하고 화장 순서가 바뀌었어요.', '마스카라 없이도 눈이 떠 있어서 아침 5분이 2분으로 줄었습니다.', '이번 주 예약은 프로필 링크에서'],
+      captions: ['속눈썹펌 3주 차', '마스카라 없이 눈이 떠 있어요', '아침 5분이 2분으로', '예약은 프로필 링크']
+    },
+    'lash|care': {
+      script: ['속눈썹펌이 오래 가는 사람은 세안이 달라요.', '눈은 비비지 말고, 오일 클렌저 대신 워터 타입으로만 닦아 주세요.', '관리법이 궁금하면 DM 주세요'],
+      captions: ['속눈썹펌 오래 가는 법', '눈은 비비지 않아요', '오일클렌저 대신 워터타입', '궁금하면 DM 주세요']
+    },
+    'lash|open': {
+      script: ['이번 주 속눈썹펌 자리 열었어요.', '평일 오전 두 자리, 퇴근 후 한 자리 남았어요.', '프로필 링크에서 바로 예약'],
+      captions: ['이번 주 자리 열었어요', '평일 오전 두 자리', '퇴근 후 한 자리', '프로필 링크에서 예약']
+    },
+    'brow|before': {
+      script: ['눈썹 때문에 화장 10분 걸리던 분.', '눈썹 결만 살려서 그렸더니 아침에 눈썹 그리는 시간이 없어졌어요.', '디자인 상담은 DM으로 주세요'],
+      captions: ['눈썹 그리는 시간 10분', '결만 살린 자연눈썹', '아침엔 손 안 대도 돼요', '상담은 DM 주세요']
+    },
+    'brow|care': {
+      script: ['반영구 눈썹, 한 달 차에 하는 관리예요.', '각질은 손으로 뜯지 말고, 자외선 차단만 꾸준히 해 주세요.', '리터치 문의는 프로필 링크'],
+      captions: ['반영구 눈썹 한 달 차', '각질은 뜯지 마세요', '자외선 차단만 꾸준히', '리터치는 프로필 링크']
+    },
+    'brow|open': {
+      script: ['12월 눈썹 반영구 예약 받아요.', '첫 상담 30분, 디자인 잡고 바로 시술 들어갑니다.', '프로필 링크에서 날짜 확인'],
+      captions: ['12월 예약 오픈', '첫 상담 30분', '디자인 잡고 바로 시술', '프로필 링크에서 확인']
+    },
+    'lip|before': {
+      script: ['입술 색, 립스틱 없이 살아나는 법이에요.', '핏기만 올려서 촉촉해 보이게, 붓기는 이틀이면 가라앉아요.', '상담은 DM으로 편하게 주세요'],
+      captions: ['립스틱 없이 사는 입술', '핏기만 올렸어요', '붓기는 이틀이면 끝', '상담은 DM 주세요']
+    },
+    'lip|care': {
+      script: ['입술 반영구 오래 가려면 보습이 답이에요.', '시술 후 일주일은 립밤만, 뜨거운 국물은 식혀서 드세요.', '관리 문의는 프로필 링크'],
+      captions: ['입술 반영구 오래 가는 법', '일주일은 립밤만', '뜨거운 건 식혀서', '문의는 프로필 링크']
+    },
+    'lip|open': {
+      script: ['이번 달 입술 반영구 마지막 자리예요.', '오전 시간대 한 자리만 남았어요.', '프로필 링크에서 예약'],
+      captions: ['이번 달 마지막 자리', '오전 한 자리 남았어요', '예약은 프로필 링크']
+    },
+    'scalp|before': {
+      script: ['M자 탈모 고민, 두피타투 전후예요.', '머리 라인만 채워도 얼굴형이 달라 보여요.', '상담은 DM으로 주세요'],
+      captions: ['M자 라인 두피타투', '머리카락처럼 채웠어요', '얼굴형이 달라 보여요', '상담은 DM 주세요']
+    },
+    'scalp|care': {
+      script: ['두피타투 하고 일주일, 이건 꼭 지켜 주세요.', '첫 사흘은 머리 감지 말고, 그 뒤엔 미지근한 물로만 감으세요.', '관리법 문의는 프로필 링크'],
+      captions: ['두피타투 일주일 관리', '첫 사흘은 머리 감지 말기', '이후엔 미지근한 물로', '문의는 프로필 링크']
+    },
+    'scalp|open': {
+      script: ['두피타투 12월 예약 열었어요.', '상담 20분, 시술 2시간 반이면 끝나요.', '프로필 링크에서 날짜 보기'],
+      captions: ['12월 두피타투 예약', '상담 20분 · 시술 2시간 반', '프로필 링크에서 날짜']
+    }
+  };
   var PROMPT = [
     '지금 내 윈도우 PC에서 작업해 줘. 목표는 폰의 "릴스 스튜디오" 웹앱에서 보낸 편집 요청을, 이 PC에 설치된 캡컷(CapCut)으로 실행해서 mp4로 돌려주는 브릿지 서버를 켜는 거야.',
     '',
@@ -97,7 +159,9 @@
     clips: [],
     activeClip: 0,
     jobs: [],
-    preview: { playing: true, index: 0, elapsed: 0, timer: null, videoEl: null, videoSrc: null },
+    cutMs: CUT_MS,
+    preset: { treatment: '', purpose: '' },
+    preview: { playing: true, index: 0, elapsed: 0, timer: null, videoEl: null, mediaKey: null },
     currentJob: null
   };
 
@@ -126,8 +190,20 @@
     el.cutNowLabel = $('#cutNowLabel');
     el.playBtn = $('#playBtn');
     el.restartBtn = $('#restartBtn');
-    el.renderBtn = $('#renderBtn');
-    el.renderHint = $('#renderHint');
+    el.cutDur = $('#cutDur');
+    el.statusSub = $('#statusSub');
+    el.engineSummary = $('#engineSummary');
+    el.engineFold = $('#engineFold');
+    el.clipEdit = $('#clipEdit');
+    el.presetTreatments = $('#presetTreatments');
+    el.presetPurposes = $('#presetPurposes');
+    el.presetHint = $('#presetHint');
+    el.scriptToCuts = $('#scriptToCuts');
+    el.scriptClear = $('#scriptClear');
+    el.dock = $('#actionDock');
+    el.dockPreview = $('#dockPreview');
+    el.dockHint = $('#dockHint');
+    el.renderBtn = $('#dockRender');
     el.jobProgress = $('#jobProgress');
     el.progChip = $('#progChip');
     el.progBar = $('#progBar');
@@ -194,6 +270,8 @@
       p.hidden = !on;
     });
     if (name === 'jobs') renderJobs();
+    el.dock.hidden = name !== 'studio';
+    document.body.classList.toggle('has-dock', name === 'studio');
     if (push !== false) {
       try { history.replaceState(null, '', '#' + name); } catch (e) {}
     }
@@ -207,28 +285,39 @@
       .filter(function (l) { return l.length > 0; });
   }
 
-  /* ── 9:16 프리뷰 ── */
+  /* ── 9:16 프리뷰 (자막 컷에 맞춰 클립이 넘어감) ── */
   function frameStyleName() { return STYLES[state.style].name; }
 
-  function ensureMedia() {
-    var active = state.clips[state.activeClip];
-    if (active && active.kind === 'video' && active.url) {
-      if (state.preview.videoSrc === active.url) return;
-      state.preview.videoSrc = active.url;
+  function mediaClipIndex() {
+    if (!state.clips.length) return -1;
+    var caps = getCaptions();
+    if (!caps.length) return Math.min(state.activeClip, state.clips.length - 1);
+    return Math.min(state.preview.index, state.clips.length - 1);
+  }
+
+  function setMediaFor(clipIndex) {
+    var clip = clipIndex >= 0 ? state.clips[clipIndex] : null;
+    var key = clip ? clip.id : '__none__';
+    if (state.preview.mediaKey === key) return;
+    state.preview.mediaKey = key;
+    if (!clip) {
+      el.frameMedia.innerHTML = '<div class="sample-bg b0"></div><div class="sample-grain"></div>';
+      state.preview.videoEl = null;
+      return;
+    }
+    if (clip.kind === 'video' && clip.url) {
       el.frameMedia.innerHTML = '<video id="frameVideo" playsinline muted loop></video>';
       var v = $('#frameVideo', el.frameMedia);
-      v.src = active.url;
+      v.src = clip.url;
       v.muted = true;
       v.loop = true;
       state.preview.videoEl = v;
       v.play().catch(function () {});
       return;
     }
-    state.preview.videoEl = null;
-    if (state.preview.videoSrc === '__sample__' + state.activeClip) return;
-    state.preview.videoSrc = '__sample__' + state.activeClip;
-    var variant = active && active.kind === 'sample' ? (active.variant % 3) : (state.activeClip % 3);
+    var variant = clip.kind === 'sample' ? (clip.variant % 3) : (clipIndex % 3);
     el.frameMedia.innerHTML = '<div class="sample-bg b' + variant + '"></div><div class="sample-grain"></div>';
+    state.preview.videoEl = null;
   }
 
   function paintCaption(animate) {
@@ -236,6 +325,8 @@
     var style = STYLES[state.style];
     el.phoneFrame.dataset.style = style.key;
     el.frameStyleName.textContent = style.name;
+
+    setMediaFor(mediaClipIndex());
 
     var text = caps.length ? caps[Math.min(state.preview.index, caps.length - 1)] : '자막을 적으면 여기에 바로 보여요';
     var apply = function () {
@@ -253,12 +344,16 @@
       apply();
     }
 
+    var cut = caps.length ? Math.min(state.preview.index, caps.length - 1) : 0;
     el.previewBadge.textContent = caps.length
-      ? Math.min(state.preview.index + 1, caps.length) + ' / ' + caps.length + ' 컷'
+      ? (cut + 1) + ' / ' + caps.length + ' 컷'
       : '자막 없음';
+    var map = '';
+    if (state.clips.length) map = ' · 클립 ' + (Math.min(cut, state.clips.length - 1) + 1) + '/' + state.clips.length;
     el.cutNowLabel.textContent = caps.length
-      ? Math.min(state.preview.index + 1, caps.length) + '컷 · ' + (style.desc || '')
+      ? (cut + 1) + '/' + caps.length + '컷' + map
       : '자막을 적어 주세요';
+    updateDock();
   }
 
   function resetPreview(animate) {
@@ -273,29 +368,65 @@
     var caps = getCaptions();
     if (!caps.length) { el.frameProgress.style.width = '0%'; return; }
     state.preview.elapsed += 100;
-    var total = caps.length * CUT_MS;
+    var cutMs = state.cutMs || CUT_MS;
+    var total = caps.length * cutMs;
     if (state.preview.elapsed >= total) state.preview.elapsed = 0;
-    var idx = Math.floor(state.preview.elapsed / CUT_MS);
+    var idx = Math.floor(state.preview.elapsed / cutMs);
     if (idx !== state.preview.index) {
       state.preview.index = idx;
       paintCaption(true);
+      if (state.preview.videoEl) {
+        try { state.preview.videoEl.currentTime = 0; state.preview.videoEl.play().catch(function () {}); } catch (e) {}
+      }
     }
-    el.frameProgress.style.width = ((state.preview.elapsed % CUT_MS) / CUT_MS * 100) + '%';
+    el.frameProgress.style.width = ((state.preview.elapsed % cutMs) / cutMs * 100) + '%';
   }
 
   function startPreview() {
     if (state.preview.timer) clearInterval(state.preview.timer);
     state.preview.timer = setInterval(tick, 100);
-    el.playBtn.textContent = state.preview.playing ? '❚❚ 일시정지' : '▶︎ 재생';
+    el.playBtn.textContent = state.preview.playing ? '❚❚' : '▶︎';
   }
   function setPlaying(on) {
     state.preview.playing = on;
-    el.playBtn.textContent = on ? '❚❚ 일시정지' : '▶︎ 재생';
+    el.playBtn.textContent = on ? '❚❚' : '▶︎';
+    el.playBtn.setAttribute('aria-label', on ? '일시정지' : '재생');
     if (state.preview.videoEl) {
       if (on) state.preview.videoEl.play().catch(function () {});
       else state.preview.videoEl.pause();
     }
     if (on) paintCaption(false);
+  }
+
+  function setCutMs(ms) {
+    state.cutMs = ms;
+    save(LS.cutMs, String(ms));
+    paintCutDur();
+    state.preview.elapsed = 0;
+    resetPreview(false);
+  }
+
+  function paintCutDur() {
+    if (!el.cutDur) return;
+    $$('#cutDur button').forEach(function (b) {
+      var on = Number(b.dataset.ms) === state.cutMs;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
+  /* ── 하단 독 요약 ── */
+  function updateDock() {
+    if (!el.dockHint) return;
+    var caps = getCaptions().length;
+    var clips = state.clips.length;
+    var on = state.bridge.status === 'on';
+    var parts = [];
+    parts.push(caps ? '자막 ' + caps + '컷' : '자막 없음');
+    parts.push(clips ? '클립 ' + clips + '개' : '클립 없음');
+    if (caps && clips && caps !== clips) parts.push('컷·클립 수가 달라 순서대로 맞춰요');
+    parts.push(on ? 'PC 연결됨' : 'PC 미연결');
+    el.dockHint.textContent = parts.join(' · ');
   }
 
   /* ── 클립 ── */
@@ -325,7 +456,7 @@
       var del = document.createElement('button');
       del.className = 'clip-del';
       del.type = 'button';
-      del.setAttribute('aria-label', (i + 1) + '번 클립 삭제');
+      del.setAttribute('aria-label', (i + 1) + '번 클립 빼기');
       del.textContent = '✕';
       del.addEventListener('click', function (ev) { ev.stopPropagation(); removeClip(i); });
       top.appendChild(idx);
@@ -344,42 +475,69 @@
       var nm = document.createElement('span');
       nm.className = 'clip-name';
       nm.textContent = c.name;
-      var mv = document.createElement('div');
-      mv.className = 'clip-move';
-      var up = document.createElement('button');
-      up.type = 'button'; up.textContent = '▲'; up.disabled = i === 0;
-      up.setAttribute('aria-label', '위로 이동');
-      up.addEventListener('click', function (ev) { ev.stopPropagation(); moveClip(i, -1); });
-      var down = document.createElement('button');
-      down.type = 'button'; down.textContent = '▼'; down.disabled = i === state.clips.length - 1;
-      down.setAttribute('aria-label', '아래로 이동');
-      down.addEventListener('click', function (ev) { ev.stopPropagation(); moveClip(i, 1); });
-      mv.appendChild(up); mv.appendChild(down);
-      foot.appendChild(nm); foot.appendChild(mv);
+      foot.appendChild(nm);
       d.appendChild(foot);
 
       d.addEventListener('click', function () {
         state.activeClip = i;
-        state.preview.videoSrc = null;
-        ensureMedia();
         renderClips();
+        paintCaption(false);
       });
 
       el.clipList.appendChild(d);
     });
 
+    var add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'clip-add';
+    add.innerHTML = '<span>＋</span>클립';
+    add.setAttribute('aria-label', '영상 클립 추가');
+    add.addEventListener('click', function () { el.clipInput.click(); });
+    el.clipList.appendChild(add);
+
     el.clipCount.textContent = state.clips.length + '개';
+    renderClipEdit();
+    updateDock();
   }
 
-  function moveClip(i, dir) {
-    var j = i + dir;
-    if (j < 0 || j >= state.clips.length) return;
-    var tmp = state.clips[i];
-    state.clips[i] = state.clips[j];
-    state.clips[j] = tmp;
-    if (state.activeClip === i) state.activeClip = j;
-    else if (state.activeClip === j) state.activeClip = i;
+  function renderClipEdit() {
+    var i = state.activeClip;
+    var c = state.clips[i];
+    el.clipEdit.innerHTML = '';
+    if (!c) { el.clipEdit.hidden = true; return; }
+    el.clipEdit.hidden = false;
+
+    var title = document.createElement('p');
+    title.className = 'clip-edit-title';
+    title.textContent = (i + 1) + '번 ' + c.name + ' · 순서를 바꾸면 앞 컷부터 나가요';
+    el.clipEdit.appendChild(title);
+
+    var ops = [
+      { label: '⤒ 맨 앞', disabled: i === 0, run: function () { moveClip(i, -i); } },
+      { label: '◀ 앞으로', disabled: i === 0, run: function () { moveClip(i, -1); } },
+      { label: '뒤로 ▶', disabled: i === state.clips.length - 1, run: function () { moveClip(i, 1); } },
+      { label: '✕ 빼기', cls: 'danger', run: function () { removeClip(i); } }
+    ];
+    ops.forEach(function (op) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = op.label;
+      if (op.cls) b.className = op.cls;
+      b.disabled = !!op.disabled;
+      b.addEventListener('click', op.run);
+      el.clipEdit.appendChild(b);
+    });
+  }
+
+  function moveClip(i, delta) {
+    var j = i + delta;
+    if (j < 0 || j >= state.clips.length || j === i) return;
+    var c = state.clips.splice(i, 1)[0];
+    state.clips.splice(j, 0, c);
+    state.activeClip = j;
+    state.preview.mediaKey = null;
     renderClips();
+    paintCaption(false);
   }
 
   function removeClip(i) {
@@ -387,9 +545,9 @@
     if (c && c.url) { try { URL.revokeObjectURL(c.url); } catch (e) {} }
     state.clips.splice(i, 1);
     if (state.activeClip >= state.clips.length) state.activeClip = Math.max(0, state.clips.length - 1);
-    state.preview.videoSrc = null;
-    ensureMedia();
+    state.preview.mediaKey = null;
     renderClips();
+    paintCaption(false);
     toast(state.clips.length ? '클립을 지웠어요' : '클립을 모두 지웠어요. 샘플로 미리 볼 수 있어요');
   }
 
@@ -400,8 +558,7 @@
       state.clips.push({ id: 'sample-' + Date.now() + '-' + i, kind: 'sample', name: '샘플 컷 ' + (i + 1), variant: variants[i] });
     }
     state.activeClip = 0;
-    state.preview.videoSrc = null;
-    ensureMedia();
+    state.preview.mediaKey = null;
     renderClips();
     if (!getCaptions().length) {
       el.captionInput.value = DEMO_CAPTIONS;
@@ -410,7 +567,115 @@
       resetPreview(false);
       saveDraft();
     }
-    toast('샘플 3컷을 넣었어요. 자막을 바꾸면 미리보기가 바로 따라와요');
+    paintCaption(false);
+    toast('샘플 3컷을 넣었어요. 자막을 바꾸면 프리뷰가 바로 따라와요');
+  }
+
+  /* ── 시술 × 목적 1탭 프리셋 ── */
+  function findName(list, key) {
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i].name;
+    return '';
+  }
+
+  function renderPresetChips() {
+    if (!el.presetTreatments) return;
+    el.presetTreatments.innerHTML = '';
+    TREATMENTS.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'p-chip' + (state.preset.treatment === t.key ? ' is-active' : '');
+      b.textContent = t.name;
+      b.dataset.key = t.key;
+      b.setAttribute('aria-pressed', state.preset.treatment === t.key ? 'true' : 'false');
+      b.addEventListener('click', function () { pickPreset('treatment', t.key); });
+      el.presetTreatments.appendChild(b);
+    });
+    el.presetPurposes.innerHTML = '';
+    PURPOSES.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'p-chip' + (state.preset.purpose === p.key ? ' is-active' : '');
+      b.textContent = p.name;
+      b.dataset.key = p.key;
+      b.setAttribute('aria-pressed', state.preset.purpose === p.key ? 'true' : 'false');
+      b.addEventListener('click', function () { pickPreset('purpose', p.key); });
+      el.presetPurposes.appendChild(b);
+    });
+  }
+
+  function pickPreset(kind, key) {
+    if (kind === 'treatment') state.preset.treatment = state.preset.treatment === key ? '' : key;
+    else state.preset.purpose = state.preset.purpose === key ? '' : key;
+    renderPresetChips();
+    if (state.preset.treatment && state.preset.purpose) applyPreset();
+    else el.presetHint.textContent = state.preset.treatment || state.preset.purpose
+      ? '이제 ' + (state.preset.treatment ? '목적' : '시술') + '을 하나 눌러 주세요.'
+      : '둘 다 누르면 대본과 자막이 한 번에 채워져요.';
+    var picked = (kind === 'treatment' ? el.presetTreatments : el.presetPurposes).querySelector('.p-chip.is-active');
+    if (picked) { try { picked.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+  }
+
+  function applyPreset() {
+    var p = PRESETS[state.preset.treatment + '|' + state.preset.purpose];
+    if (!p) return;
+    el.scriptInput.value = p.script.join('\n');
+    el.captionInput.value = p.captions.join('\n');
+    el.cutCount.textContent = p.captions.length + '컷';
+    state.preview.index = 0;
+    state.preview.elapsed = 0;
+    paintCaption(false);
+    saveDraft();
+    el.presetHint.textContent = findName(TREATMENTS, state.preset.treatment) + ' · ' + findName(PURPOSES, state.preset.purpose) +
+      ' 문구를 채웠어요. 날짜·자리 수만 고쳐 쓰면 돼요.';
+    toast('대본과 자막 ' + p.captions.length + '컷을 채웠어요');
+  }
+
+  /* ── 대본 → 자막 컷 나누기 ── */
+  function splitLong(s) {
+    if (s.length <= 22) return [s];
+    var mid = s.length / 2;
+    var idx = -1, best = 1e9;
+    for (var i = 0; i < s.length; i++) {
+      if (s.charAt(i) !== ' ') continue;
+      var d = Math.abs(i - mid);
+      if (d < best) { best = d; idx = i; }
+    }
+    if (idx < 0) return [s];
+    var a = s.slice(0, idx).trim(), b = s.slice(idx + 1).trim();
+    if (!a || !b) return [s];
+    return splitLong(a).concat(splitLong(b));
+  }
+
+  function splitScript(text) {
+    var out = [];
+    text.split(/\n+/).forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var sents = line.match(/[^.?!…]+[.?!…]?/g) || [line];
+      sents.forEach(function (s) {
+        s = s.replace(/^[\s·•\-–]+/, '').replace(/[.?!…]+$/, '').trim();
+        if (!s) return;
+        splitLong(s).forEach(function (piece) {
+          if (piece) out.push(piece);
+        });
+      });
+    });
+    return out;
+  }
+
+  function splitScriptToCuts() {
+    var raw = el.scriptInput.value.trim();
+    if (!raw) { toast('대본을 먼저 적어 주세요'); el.scriptInput.focus(); return; }
+    var cuts = splitScript(raw).slice(0, 40);
+    if (!cuts.length) { toast('나눌 문장을 찾지 못했어요'); return; }
+    el.captionInput.value = cuts.join('\n');
+    el.cutCount.textContent = cuts.length + '컷';
+    state.preview.index = 0;
+    state.preview.elapsed = 0;
+    paintCaption(false);
+    saveDraft();
+    el.captionInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('대본을 자막 ' + cuts.length + '컷으로 나눴어요');
   }
 
   function videoThumb(file) {
@@ -474,9 +739,10 @@
         renderClips();
       });
     });
-    if (state.clips.length === list.length) { state.activeClip = 0; state.preview.videoSrc = null; }
-    ensureMedia();
+    if (state.clips.length === list.length) state.activeClip = 0;
+    state.preview.mediaKey = null;
     renderClips();
+    paintCaption(false);
     if (totalBytes > 120 * 1024 * 1024) toast('파일이 커서 업로드에 시간이 걸릴 수 있어요');
   }
 
@@ -503,18 +769,17 @@
     });
     if (mode === 'pc') {
       el.engineHint.textContent = '클립을 올리고 자막만 정하면, 이 PC의 캡컷이 대신 편집해 mp4로 돌려줍니다.';
-      el.renderBtn.textContent = '🚀 PC 캡컷으로 릴스 제작';
+      el.renderBtn.textContent = '🚀 릴스 만들기';
       el.renderBtn.disabled = false;
-      el.renderHint.textContent = state.bridge.status === 'on'
-        ? 'PC가 연결돼 있어요. 누르면 바로 캡컷이 시작됩니다.'
-        : 'PC 연결 전에는 데모 미리보기로 확인할 수 있어요.';
+      el.engineSummary.textContent = '엔진 · PC 캡컷 원격 (1단계)';
     } else {
       el.engineHint.textContent = '2단계 웹 자체 렌더링은 같은 spec을 브라우저에서 그리는 엔진이에요. 지금은 준비 중이라 PC 캡컷으로 만들어집니다.';
       el.renderBtn.textContent = '🎨 웹 렌더링 준비 중 (2단계)';
       el.renderBtn.disabled = true;
-      el.renderHint.textContent = '화면·spec 구조는 그대로 두고 엔진만 갈아 끼우면 됩니다.';
+      el.engineSummary.textContent = '엔진 · 웹 자체 렌더링 (2단계 예정)';
       toast('2단계 웹 렌더러는 준비 중이에요. 지금은 PC 캡컷으로 만들 수 있어요');
     }
+    updateDock();
     save(LS.engine, mode);
   }
 
@@ -528,19 +793,17 @@
     el.connPillText.textContent = checking ? '연결 확인 중' : (on ? 'PC 연결됨' : (error ? '연결 실패' : 'PC 미연결'));
 
     el.studioConnText.textContent = on
-      ? 'PC 연결됨 (Windows CapCut)'
-      : (checking ? 'PC 연결 확인 중…' : 'PC 미연결 (데모 미리보기 모드)');
+      ? 'PC 연결됨 · 캡컷이 바로 시작돼요'
+      : (checking ? 'PC 연결 확인 중…' : '데모 미리보기 · PC 미연결');
+    el.statusSub.textContent = on
+      ? '누르면 캡컷이 편집해 mp4로 돌려줘요.'
+      : 'PC를 연결하면 캡컷이 실제 mp4까지 만들어 줘요.';
     el.studioConnChip.textContent = on ? 'LIVE' : (checking ? '…' : 'DEMO');
     el.studioConnChip.className = 'chip ' + (on ? 'chip-ok' : 'chip-muted');
 
     el.bridgeChip.textContent = on ? '연결됨' : (error ? '실패' : '미연결');
     el.bridgeChip.className = 'chip ' + (on ? 'chip-ok' : (error ? 'chip-danger' : 'chip-muted'));
-
-    if (state.engine === 'pc') {
-      el.renderHint.textContent = on
-        ? 'PC가 연결돼 있어요. 누르면 바로 캡컷이 시작됩니다.'
-        : 'PC 연결 전에는 데모 미리보기로 확인할 수 있어요.';
-    }
+    updateDock();
   }
 
   /* ── 브릿지 통신 ── */
@@ -645,7 +908,7 @@
       style: Object.assign({ preset: st.key, name: st.name, desc: st.desc }, st.props),
       ratio: '9:16',
       resolution: { width: 1080, height: 1920 },
-      captionDurationMs: CUT_MS,
+      captionDurationMs: state.cutMs || CUT_MS,
       clips: state.clips.map(function (c, i) {
         return { index: i, name: c.name, kind: c.kind, hasFile: c.kind === 'video' };
       }),
@@ -1036,6 +1299,22 @@
       resetPreview(true);
       saveDraft();
     });
+    el.scriptToCuts.addEventListener('click', splitScriptToCuts);
+    el.scriptClear.addEventListener('click', function () {
+      el.scriptInput.value = '';
+      el.captionInput.value = '';
+      el.cutCount.textContent = '0컷';
+      state.preset = { treatment: '', purpose: '' };
+      renderPresetChips();
+      el.presetHint.textContent = '둘 다 누르면 대본과 자막이 한 번에 채워져요.';
+      resetPreview(false);
+      saveDraft();
+      toast('대본과 자막을 비웠어요');
+    });
+    el.cutDur.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-ms]');
+      if (b) setCutMs(Number(b.dataset.ms));
+    });
 
     el.presetList.addEventListener('click', function (ev) {
       var b = ev.target.closest('.preset');
@@ -1054,6 +1333,10 @@
     });
 
     el.renderBtn.addEventListener('click', submitJob);
+    el.dockPreview.addEventListener('click', function () {
+      $('#previewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!state.preview.playing) setPlaying(true);
+    });
 
     el.connPill.addEventListener('click', function () {
       setTab('setup');
@@ -1125,6 +1408,7 @@
     state.engine = load(LS.engine, 'pc');
     state.style = STYLES[load(LS.style, 'ohora')] ? load(LS.style, 'ohora') : 'ohora';
     state.script = load(LS.script, '');
+    state.cutMs = Number(load(LS.cutMs, String(CUT_MS))) || CUT_MS;
     var caps = load(LS.captions, '');
 
     var seen = load(LS.seen, '0') === '1';
@@ -1155,8 +1439,9 @@
     restore();
     setEngine(state.engine);
     setStyle(state.style, false);
+    paintCutDur();
+    renderPresetChips();
     renderClips();
-    ensureMedia();
     paintCaption(false);
     renderConn();
     renderJobs();
@@ -1165,6 +1450,7 @@
     setPlaying(true);
     var hash = (location.hash || '').replace('#', '');
     if (hash === 'jobs' || hash === 'setup' || hash === 'studio') setTab(hash, false);
+    else setTab('studio', false);
     if (state.bridge.url) checkHealth(true);
     registerSW();
   }

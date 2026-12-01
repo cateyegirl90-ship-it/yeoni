@@ -39,53 +39,70 @@
     <!-- ══════════ 제작 ══════════ -->
     <section class="panel is-active" id="panel-studio" role="tabpanel" aria-labelledby="tab-studio">
 
-      <div class="card status-card">
+      <!-- 상태: 한 줄 컴팩트 (엔진은 접어서) -->
+      <div class="card status-card" id="statusCard">
         <div class="row between gap">
-          <div>
-            <p class="label">연결 상태</p>
-            <p class="strong" id="studioConnText">PC 미연결 (데모 미리보기 모드)</p>
+          <div class="status-main">
+            <p class="strong" id="studioConnText">데모 미리보기 · PC 미연결</p>
+            <p class="hint" id="statusSub">PC를 연결하면 캡컷이 실제 mp4까지 만들어 줘요.</p>
           </div>
           <span class="chip chip-muted" id="studioConnChip">DEMO</span>
         </div>
-        <div class="engine-switch" role="group" aria-label="엔진 모드">
-          <button class="seg is-active" data-engine="pc" type="button">
-            PC 캡컷 원격 <em>1단계</em>
-          </button>
-          <button class="seg" data-engine="web" type="button">
-            웹 자체 렌더링 <em>2단계 예정</em>
-          </button>
-        </div>
-        <p class="hint" id="engineHint">클립을 올리고 자막만 정하면, 이 PC의 캡컷이 대신 편집해 mp4로 돌려줍니다.</p>
+        <details class="engine-fold" id="engineFold">
+          <summary id="engineSummary">엔진 · PC 캡컷 원격 (1단계)</summary>
+          <div class="engine-switch" role="group" aria-label="엔진 모드">
+            <button class="seg is-active" data-engine="pc" type="button">
+              PC 캡컷 원격 <em>1단계</em>
+            </button>
+            <button class="seg" data-engine="web" type="button">
+              웹 자체 렌더링 <em>2단계 예정</em>
+            </button>
+          </div>
+          <p class="hint" id="engineHint">클립을 올리고 자막만 정하면, 이 PC의 캡컷이 대신 편집해 mp4로 돌려줍니다.</p>
+        </details>
       </div>
 
-      <div class="card">
+      <!-- 1 · 클립 -->
+      <div class="card" id="clipCard">
         <div class="card-head">
-          <h2>영상 클립</h2>
+          <h2><span class="step-badge">1</span> 영상 클립</h2>
           <span class="count" id="clipCount">0개</span>
         </div>
         <div class="clip-strip" id="clipList" aria-live="polite"></div>
+        <div class="clip-edit" id="clipEdit" hidden></div>
         <div class="row gap wrap">
           <button class="btn btn-ghost file-btn" id="addClipBtn" type="button">
-            <span class="plus">＋</span> 클립 추가
+            <span class="plus">＋</span> 앨범에서 추가
             <input type="file" id="clipInput" accept="video/*" multiple hidden>
           </button>
-          <button class="btn btn-ghost" id="sampleBtn" type="button">샘플 릴스 테스트</button>
+          <button class="btn btn-ghost" id="sampleBtn" type="button">샘플 3컷</button>
         </div>
-        <p class="hint">세로 영상이 가장 잘 맞아요 · 최대 12개 · 순서는 위/아래 화살표로 바꿔요.</p>
+        <p class="hint">세로 영상 · 최대 12개 · 클립을 한 번 누르면 아래에 큰 순서 버튼이 나와요.</p>
       </div>
 
-      <div class="card">
+      <!-- 2 · 대본 -->
+      <div class="card" id="scriptCard">
         <div class="card-head">
-          <h2>릴스 대본</h2>
+          <h2><span class="step-badge">2</span> 릴스 대본</h2>
           <span class="hint">훅 → 본문 → CTA</span>
         </div>
+        <p class="chip-label">시술</p>
+        <div class="chip-scroll" id="presetTreatments" role="group" aria-label="시술 종류"></div>
+        <p class="chip-label">목적</p>
+        <div class="chip-scroll" id="presetPurposes" role="group" aria-label="릴스 목적"></div>
+        <p class="hint" id="presetHint">둘 다 누르면 대본과 자막이 한 번에 채워져요.</p>
         <textarea id="scriptInput" rows="3" placeholder="예) 속눈썹펌 3주 차, 아침에 눈 뜨자마자 화장 없이 나가는 법"></textarea>
-        <p class="hint">대본은 PC로 그대로 넘어가요. 컷 자막과 따로 적어도 됩니다.</p>
+        <div class="row gap wrap" style="margin-top:8px">
+          <button class="btn btn-lavender small" id="scriptToCuts" type="button">✂️ 대본을 자막 컷으로 나누기</button>
+          <button class="btn btn-ghost small" id="scriptClear" type="button">비우기</button>
+        </div>
+        <p class="hint">대본은 PC로 그대로 넘어가요. 자막과 따로 적어도 됩니다.</p>
       </div>
 
-      <div class="card">
+      <!-- 3 · 자막 + 스타일 -->
+      <div class="card" id="captionCard">
         <div class="card-head">
-          <h2>컷별 자막</h2>
+          <h2><span class="step-badge">3</span> 컷별 자막</h2>
           <span class="count" id="cutCount">0컷</span>
         </div>
         <textarea id="captionInput" rows="5" placeholder="한 줄에 한 컷씩 적어 주세요&#10;예)&#10;속눈썹펌 3주 차&#10;아침 5분이 2분으로&#10;화장 없이 나가도 되는 눈&#10;이번 주 예약은 프로필 링크"></textarea>
@@ -110,7 +127,8 @@
         </div>
       </div>
 
-      <div class="card preview-card">
+      <!-- 4 · 프리뷰 -->
+      <div class="card preview-card" id="previewCard">
         <div class="card-head">
           <h2>9:16 프리뷰</h2>
           <span class="count" id="previewBadge">1 / 1 컷</span>
@@ -122,21 +140,22 @@
             <span class="cap-line">자막을 적으면 여기에 바로 보여요</span>
           </div>
           <div class="frame-watermark" aria-hidden="true">SALON KICK</div>
+          <div class="frame-controls">
+            <button class="frame-btn" id="playBtn" type="button" aria-label="재생 또는 일시정지">❚❚</button>
+            <button class="frame-btn" id="restartBtn" type="button" aria-label="처음으로">⟲</button>
+          </div>
           <div class="frame-progress"><i id="frameProgress"></i></div>
           <div class="frame-meta">9:16 · <span id="frameStyleName">오호라 톤</span></div>
         </div>
-        <div class="row between gap preview-controls">
-          <button class="btn btn-ghost small" id="playBtn" type="button">▶︎ 재생</button>
-          <span class="hint center" id="cutNowLabel">1컷</span>
-          <button class="btn btn-ghost small" id="restartBtn" type="button">⟲ 처음으로</button>
+        <div class="preview-foot">
+          <span class="hint" id="cutNowLabel">1/1컷</span>
+          <div class="cut-dur" id="cutDur" role="radiogroup" aria-label="컷당 자막 시간">
+            <span class="cut-dur-label">컷당</span>
+            <button data-ms="2000" type="button" role="radio" aria-checked="false">2.0초</button>
+            <button data-ms="2500" class="is-active" type="button" role="radio" aria-checked="true">2.5초</button>
+            <button data-ms="3000" type="button" role="radio" aria-checked="false">3.0초</button>
+          </div>
         </div>
-      </div>
-
-      <div class="action-block">
-        <button class="btn btn-primary btn-lg btn-block" id="renderBtn" type="button">
-          🚀 PC 캡컷으로 릴스 제작
-        </button>
-        <p class="hint center" id="renderHint">PC 연결 전에는 데모 미리보기로 확인할 수 있어요.</p>
       </div>
 
       <div class="card progress-card" id="jobProgress" hidden>
@@ -153,7 +172,7 @@
         </div>
       </div>
 
-      <p class="foot-note">살롱킥 릴스 스튜디오 · 1단계 PC 캡컷 원격</p>
+      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.1 · 1단계 PC 캡컷 원격</p>
     </section>
 
     <!-- ══════════ 작업내역 ══════════ -->
@@ -176,6 +195,13 @@
           <h2>PC 브릿지 연결</h2>
           <span class="chip chip-muted" id="bridgeChip">미연결</span>
         </div>
+        <button class="btn btn-lavender btn-block copy-top" id="copyPrompt" type="button">📋 클로드코드 프롬프트 복사</button>
+        <p class="hint center" id="copyHint">윈도우 PC 클로드코드에 붙여넣으면 브릿지 설치·실행까지 진행해요.</p>
+        <details class="details">
+          <summary>프롬프트 미리 보기</summary>
+          <pre class="log" id="promptPreview"></pre>
+        </details>
+
         <label class="field">
           <span>PC 브릿지 주소 (URL)</span>
           <input id="bridgeUrl" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://xxxx.trycloudflare.com">
@@ -197,43 +223,48 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>초간단 PC 연결 3단계</h2>
+          <h2>처음 한 번만, 3단계</h2>
         </div>
         <ol class="steps">
           <li>
             <span class="step-no">1</span>
-            <div><b>윈도우 PC에서 클로드코드 열기</b><span>캡컷이 설치된 그 PC에서요. 터미널이면 더 좋아요.</span></div>
+            <div><b>윈도우 PC에서 클로드코드 열기</b><span>캡컷이 설치된 그 PC에서요.</span></div>
           </li>
           <li>
             <span class="step-no">2</span>
-            <div><b>아래 프롬프트 복사 → 붙여넣기</b><span>브릿지를 내려받고, 이미 있는 캡컷 자동화 코드에 연결해 실행까지 해요.</span></div>
+            <div><b>위의 프롬프트 복사 → 붙여넣기</b><span>브릿지 설치부터 실행까지 알아서 해요.</span></div>
           </li>
           <li>
             <span class="step-no">3</span>
-            <div><b>나온 URL·토큰을 위에 붙이기</b><span><code>BRIDGE URL</code>·<code>BRIDGE TOKEN</code> 두 줄을 넣고 연결 테스트를 누르면 끝.</span></div>
+            <div><b>나온 URL·토큰을 위에 붙이기</b><span><code>BRIDGE URL</code>·<code>BRIDGE TOKEN</code> 두 줄만 넣으면 끝.</span></div>
           </li>
         </ol>
-        <button class="btn btn-lavender btn-block" id="copyPrompt" type="button">📋 클로드코드 프롬프트 복사</button>
-        <p class="hint center" id="copyHint">복사한 프롬프트를 윈도우 PC 클로드코드에 그대로 붙여넣으세요.</p>
-        <details class="details">
-          <summary>프롬프트 미리 보기</summary>
-          <pre class="log" id="promptPreview"></pre>
-        </details>
       </div>
 
-      <div class="card">
-        <div class="card-head"><h2>구조 메모</h2><span class="chip chip-lav">2단계 대비</span></div>
+      <details class="card plain-details">
+        <summary>구조 메모 (2단계 대비)</summary>
         <ul class="plain-list">
           <li><b>프론트엔드</b> — 클립·자막·스타일을 <code>spec</code> 하나로 정리해 엔진에 넘깁니다.</li>
           <li><b>엔진 1단계</b> — PC 브릿지(캡컷 자동화). 지금 쓰는 방식.</li>
           <li><b>엔진 2단계</b> — 같은 <code>spec</code>을 웹 렌더러가 받아 자체 렌더링. 화면은 그대로 두고 엔진만 갈아 끼우면 됩니다.</li>
         </ul>
         <p class="hint">그래서 스타일 정의는 <code>spec.style</code>에 이름과 속성으로 함께 담아 보냅니다.</p>
-      </div>
+      </details>
 
-      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.0 · <a href="https://github.com/cateyegirl90-ship-it/yeoni/tree/main/reels-studio" target="_blank" rel="noopener">GitHub</a></p>
+      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.1 · <a href="https://github.com/cateyegirl90-ship-it/yeoni/tree/main/reels-studio" target="_blank" rel="noopener">GitHub</a></p>
     </section>
   </main>
+
+  <!-- 하단 고정 액션 독 (제작 탭에서만) -->
+  <div class="action-dock" id="actionDock" hidden>
+    <div class="dock-inner">
+      <div class="dock-row">
+        <button class="btn btn-ghost dock-preview" id="dockPreview" type="button">▣ 프리뷰</button>
+        <button class="btn btn-primary dock-render" id="dockRender" type="button">🚀 릴스 만들기</button>
+      </div>
+      <p class="dock-hint" id="dockHint">자막 4컷 · 클립 3개 · PC 미연결</p>
+    </div>
+  </div>
 
   <nav class="tabbar" role="tablist" aria-label="주요 화면">
     <button class="tab is-active" id="tab-studio" data-tab="studio" role="tab" aria-selected="true" aria-controls="panel-studio" type="button">
