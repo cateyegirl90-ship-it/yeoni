@@ -89,7 +89,7 @@ TEMPLATE_CAPTION = {
         "font_color": "0xD8C9FF",
     },
     "split_compare": {
-        "size": 50, "align": "center", "y": "h-h*0.085-text_h",
+        "size": 50, "align": "center", "y": "h-h*0.20-text_h",
         "box": True, "box_color": "black@0.82", "stroke": 0, "ring": None, "line": 8, "wrap": 14,
         "font_color": "0xD8C9FF",
     },

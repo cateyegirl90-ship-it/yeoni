@@ -745,7 +745,7 @@ body.has-dock .toast.show{transform:translate(-50%,0)}
 }
 .phone-frame[data-template="kitsch_rec"] .frame-caption.long .cap-line{font-size:5.6cqw}
 .phone-frame[data-template="split_compare"] .frame-caption{
-  top:auto;bottom:10%;align-items:center;text-align:center;
+  top:auto;bottom:18%;align-items:center;text-align:center;
 }
 .phone-frame[data-template="split_compare"] .frame-caption .cap-line{
   display:inline-block;background:rgba(10,10,14,.86);color:#D8C9FF;
