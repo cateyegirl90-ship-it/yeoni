@@ -431,7 +431,7 @@ def run_capcut_job(
     log_cb: Optional[LogCB] = None,
     progress_cb: Optional[ProgressCB] = None,
 ) -> Dict[str, Any]:
-    job_dir = Path(job_dir)
+    job_dir = Path(job_dir).resolve()
     log: LogCB = log_cb or (lambda m: None)
     prog: ProgressCB = progress_cb or (lambda p: None)
 
@@ -774,6 +774,63 @@ def _render_split_segments(ff: str, spec: Dict[str, Any], captions: List[str], w
     return segs
 
 
+def _font_filters_has(ff: str, name: str) -> bool:
+    """ffmpeg 빌드에 해당 필터(ass 등)가 있는지 확인합니다."""
+    try:
+        proc = subprocess.run([ff, "-hide_banner", "-filters"],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              timeout=30, creationflags=NO_WINDOW)
+        return re.search(r"\b%s\b" % re.escape(name), (proc.stdout or b"").decode("utf-8", "ignore")) is not None
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _hook_drawtext_filters(work: Path, spec: Dict[str, Any], W: int, H: int, hold: float,
+                           font_b: Optional[str], font_r: Optional[str]) -> List[str]:
+    """libass 가 없을 때 훅 타이틀을 drawtext 로 그리는 보조 경로.
+
+    drawtext 로는 한 줄 안에서 단어만 색을 바꿀 수 없어서, 이 경우는 줄 전체를
+    강조색으로 그립니다(* 표시는 지움).
+    """
+    hook = spec.get("hook") or {}
+    badge = re.sub(r"\*", "", str(hook.get("badge") or "")).strip()
+    title = str(hook.get("title") or "")
+    lines = [re.sub(r"\*", "", l).strip() for l in title.split("\n") if l.strip()][:2]
+    if not badge and not lines:
+        return []
+    accent = hook.get("highlightColor") or DEFAULT_ACCENT
+    accent = accent if re.fullmatch(r"#[0-9a-fA-F]{6}", accent) else DEFAULT_ACCENT
+    accent = "0x" + accent[1:]
+    folder = work / "hook"
+    folder.mkdir(parents=True, exist_ok=True)
+    en = f"enable='between(t,0,{hold:.2f})'"
+    out: List[str] = []
+    size = max(40, int(W * 0.085))
+    y = int(H * 0.055)
+
+    def base(textfile: str, f: Optional[str], fsize: int, yy: int) -> List[str]:
+        parts = [f"textfile=hook/{textfile}"]
+        if f:
+            parts.append(f"fontfile='{_esc_filter_path(f)}'")
+        parts += [f"fontsize={fsize}", "x=(w-text_w)/2", f"y={yy}"]
+        return parts
+
+    if badge:
+        (folder / "badge.txt").write_text(badge, encoding="utf-8")
+        out.append("drawtext=" + ":".join(
+            base("badge.txt", font_r, max(24, int(W * 0.04)), y)
+            + ["fontcolor=0x17120F", "box=1", f"boxcolor={accent}@0.96",
+               f"boxborderw={max(8, int(W * 0.014))}", en]))
+        y += int(H * 0.032)
+    for i, line in enumerate(lines):
+        (folder / f"line{i}.txt").write_text(line, encoding="utf-8")
+        out.append("drawtext=" + ":".join(
+            base(f"line{i}.txt", font_b, size, y + i * int(size * 1.16))
+            + ["fontcolor=white", "borderw=9", "bordercolor=black@0.92",
+               "shadowcolor=black@0.4", "shadowx=0", "shadowy=4", en]))
+    return out
+
+
 def _render_with_ffmpeg(job_dir: Path, spec: Dict[str, Any], log: LogCB, prog: ProgressCB) -> Path:
     ff = ffmpeg_path()
     assert ff is not None
@@ -867,12 +924,24 @@ def _render_with_ffmpeg(job_dir: Path, spec: Dict[str, Any], log: LogCB, prog: P
     seg = total / len(captions)
     filters: List[str] = []
     if template == "title_hook":
-        hook_ass = _write_hook_ass(work, spec, W, H, total, font_b, font_r)
+        hold = float(timing.get("hookDurationMs") or 0) / 1000.0
+        if hold <= 0 or hold > total:
+            hold = total
+        hook_ass = None
+        if _font_filters_has(ff, "ass"):
+            hook_ass = _write_hook_ass(work, spec, W, H, total, font_b, font_r)
+        else:
+            log("이 ffmpeg 빌드에는 libass(ass 필터)가 없어 훅 타이틀을 drawtext 로 대신 그립니다.")
         if hook_ass:
             log(f"훅 타이틀(뱃지 + 2줄 · 강조 단어 컬러) 굽기: {hook_ass}")
             filters.append("ass=" + hook_ass)
         else:
-            log("훅 타이틀이 비어 있어 본문 자막만 굽습니다.")
+            fallback = _hook_drawtext_filters(work, spec, W, H, hold, font_b, font_r)
+            if fallback:
+                filters.extend(fallback)
+                log("훅 타이틀을 drawtext 로 그렸습니다(단어별 색 강조는 ASS 전용).")
+            else:
+                log("훅 타이틀이 비어 있어 본문 자막만 굽습니다.")
     if template == "kitsch_rec":
         filters.extend(_rec_filters(W, H, font_b))
     for i in range(len(captions)):
