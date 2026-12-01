@@ -665,7 +665,7 @@ def _rec_filters(W: int, H: int, font: Optional[str], intro_sec: float = 1.6) ->
     out = ["drawbox=x=%d:y=%d:w=%d:h=%d:color=white@0.95:t=fill:%s" % (b + (en,)) for b in boxes]
 
     tx = pad + int(W * 0.035)
-    ty = pad + int(H * 0.006)
+    ty = pad + int(H * 0.016)
     pill = ["text=REC", f"fontsize={max(20, int(W * 0.04))}", "fontcolor=0x12101A",
             "box=1", "boxcolor=0xCDBAFF@0.96", f"boxborderw={max(8, int(W * 0.016))}",
             f"x={tx}:y={ty}"]
@@ -673,7 +673,7 @@ def _rec_filters(W: int, H: int, font: Optional[str], intro_sec: float = 1.6) ->
         pill.insert(1, f"fontfile='{_esc_filter_path(font)}'")
     out.append("drawtext=" + ":".join(pill + [en]))
     out.append("drawbox=x=%d:y=%d:w=%d:h=%d:color=0xE5352B:t=fill:%s" %
-               (tx - int(W * 0.026), ty + int(H * 0.008), max(8, int(W * 0.016)), max(8, int(W * 0.016)), en))
+               (tx - int(W * 0.014), ty + int(H * 0.008), max(8, int(W * 0.016)), max(8, int(W * 0.016)), en))
 
     tc = ["timecode='00\\:00\\:00\\:00'", "rate=30", f"fontsize={max(20, int(W * 0.036))}",
           "fontcolor=0x12101A", "box=1", "boxcolor=white@0.95",
