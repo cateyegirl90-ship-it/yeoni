@@ -1,0 +1,1174 @@
+/* ═══════════════════════════════════════════════════════════
+   살롱킥 릴스 스튜디오 · app.js
+   프론트엔드는 'spec' 하나만 만들어 엔진(1단계: PC 브릿지 /
+   2단계: 웹 렌더러)에 넘깁니다. 엔진만 바꿔 끼우면 됩니다.
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  var LS = {
+    url: 'rs.bridge.url',
+    token: 'rs.bridge.token',
+    jobs: 'rs.jobs',
+    engine: 'rs.engine',
+    style: 'rs.style',
+    script: 'rs.script',
+    captions: 'rs.captions',
+    seen: 'rs.seen'
+  };
+
+  var CUT_MS = 2500;
+  var MAX_CLIPS = 12;
+
+  /* ── 자막 스타일 정의(화면 CSS와 PC 엔진이 같은 이름을 씀) ── */
+  var STYLES = {
+    ohora: {
+      key: 'ohora', name: '오호라 톤', desc: '상단 여백 흰 산세리프',
+      props: { position: 'top', font: 'sans', color: '#FFFFFF', weight: 520, stroke: false, badge: false, letterSpacing: '-0.02em' }
+    },
+    bold: {
+      key: 'bold', name: '시선집중 볼드', desc: '굵은 화이트 + 블랙 외곽선',
+      props: { position: 'bottom', font: 'sans', color: '#FFFFFF', weight: 900, stroke: true, strokeColor: '#08090C', badge: false, letterSpacing: '-0.045em' }
+    },
+    lavender: {
+      key: 'lavender', name: '살롱킥 라벤더', desc: '라벤더 포인트 뱃지',
+      props: { position: 'bottom', font: 'sans', color: '#FFFFFF', weight: 800, stroke: false, badge: true, badgeColor: '#7C5CFC', letterSpacing: '-0.02em' }
+    }
+  };
+
+  var DEMO_SCRIPT = '속눈썹펌 3주 차. 아침 화장 시간이 5분에서 2분으로 줄었어요.';
+  var DEMO_CAPTIONS = [
+    '속눈썹펌 3주 차',
+    '아침 5분이 2분으로',
+    '화장 없이 나가도 되는 눈',
+    '이번 주 예약은 프로필 링크'
+  ].join('\n');
+
+  /* ── 클로드코드에 붙여넣을 프롬프트 ── */
+  var PROMPT = [
+    '지금 내 윈도우 PC에서 작업해 줘. 목표는 폰의 "릴스 스튜디오" 웹앱에서 보낸 편집 요청을, 이 PC에 설치된 캡컷(CapCut)으로 실행해서 mp4로 돌려주는 브릿지 서버를 켜는 거야.',
+    '',
+    '## 1. 브릿지 내려받기',
+    '- 작업 폴더를 하나 정해(예: C:\\Users\\<내계정>\\reels-bridge).',
+    '- 공개 저장소 https://github.com/cateyegirl90-ship-it/yeoni 에서 reels-studio/bridge/ 폴더만 받아 와.',
+    '  (git clone --depth 1 --filter=blob:none --sparse https://github.com/cateyegirl90-ship-it/yeoni.git  후  git sparse-checkout set reels-studio/bridge)',
+    '- 필요한 파일: server.py, capcut_worker.py, requirements.txt, start_bridge.bat, README.md',
+    '',
+    '## 2. 이 PC의 기존 캡컷 자동화 찾기',
+    '- 사용자 폴더 아래에서 캡컷 자동화 코드를 찾아줘. 검색 대상: *.py *.pyw *.ps1 *.bat *.ahk',
+    '  키워드: capcut, 캡컷, jianying, pyJianYingDraft, uiautomation, draft_content, CapCut',
+    '- 찾은 스크립트가 있으면 bridge/capcut_worker.py 의 CAPCUT 어댑터 부분에 연결해 줘.',
+    '  호출 규약은 run_capcut_job(job_dir, spec, log_cb) 하나야.',
+    '  - job_dir 안에 clips/ (업로드된 세로 클립들) 와 spec.json 이 있어.',
+    '  - spec 에는 captions(컷별 자막 배열), style(프리셋 이름 ohora|bold|lavender + position/weight/stroke/badge), ratio "9:16", resolution 1080x1920 이 들어 있어.',
+    '  - 완성된 mp4는 job_dir/output.mp4 로 저장해 줘.',
+    '- 기존 스크립트를 고칠 때는 원본을 먼저 백업하고, 내 프로젝트 파일은 지우지 마.',
+    '- 연결할 스크립트가 없으면 그대로 두고, 브릿지가 ffmpeg 폴백으로 렌더링하게 해 둬(자동 선택).',
+    '',
+    '## 3. 실행',
+    '- start_bridge.bat 을 실행해(파이썬이 없으면 안내에 따라 설치).',
+    '- 서버는 8787 포트, .env 의 BRIDGE_TOKEN 으로 인증해.',
+    '- https 주소가 필요해. cloudflared 가 있으면: cloudflared tunnel --url http://localhost:8787',
+    '  없으면 winget install --id Cloudflare.cloudflared 로 설치를 제안하고 설치 후 다시 실행해.',
+    '- CORS 는 https://cateyegirl90-ship-it.github.io 에서 오는 요청을 허용해 둬.',
+    '',
+    '## 4. 확인하고 나에게 알려주기',
+    '- curl <터널주소>/health 가 {"ok":true,...} 를 돌려주는지 확인.',
+    '- 샘플 작업 1건을 만들어 POST /api/jobs 로 자막 스펙을 보내고, GET /api/jobs/{id} 가 done 이 되며 /download 로 mp4가 받아지는지 확인.',
+    '- 마지막에 아래 두 줄을 그대로 출력해 줘. 내가 폰 앱에 붙여넣을 거야.',
+    '  BRIDGE URL: https://....trycloudflare.com',
+    '  BRIDGE TOKEN: <자동 생성된 토큰>',
+    '',
+    '## 주의',
+    '- 토큰과 터널 주소를 외부에 공개하지 말고, 터널 주소가 바뀌면 새 주소를 알려줘.',
+    '- 캡컷 자동화가 실패하면 server.py 콘솔 로그와 jobs/<id>/job.json 을 보고 원인을 알려줘.'
+  ].join('\n');
+
+  /* ── 상태 ── */
+  var state = {
+    bridge: { url: '', token: '', status: 'off', engine: '' },
+    engine: 'pc',
+    style: 'ohora',
+    script: '',
+    clips: [],
+    activeClip: 0,
+    jobs: [],
+    preview: { playing: true, index: 0, elapsed: 0, timer: null, videoEl: null, videoSrc: null },
+    currentJob: null
+  };
+
+  var el = {};
+  function cache() {
+    el.connPill = $('#connPill');
+    el.connPillText = $('#connPillText');
+    el.studioConnText = $('#studioConnText');
+    el.studioConnChip = $('#studioConnChip');
+    el.engineHint = $('#engineHint');
+    el.clipList = $('#clipList');
+    el.clipCount = $('#clipCount');
+    el.clipInput = $('#clipInput');
+    el.addClipBtn = $('#addClipBtn');
+    el.sampleBtn = $('#sampleBtn');
+    el.scriptInput = $('#scriptInput');
+    el.captionInput = $('#captionInput');
+    el.cutCount = $('#cutCount');
+    el.presetList = $('#presetList');
+    el.phoneFrame = $('#phoneFrame');
+    el.frameMedia = $('#frameMedia');
+    el.frameCaption = $('#frameCaption');
+    el.frameProgress = $('#frameProgress');
+    el.frameStyleName = $('#frameStyleName');
+    el.previewBadge = $('#previewBadge');
+    el.cutNowLabel = $('#cutNowLabel');
+    el.playBtn = $('#playBtn');
+    el.restartBtn = $('#restartBtn');
+    el.renderBtn = $('#renderBtn');
+    el.renderHint = $('#renderHint');
+    el.jobProgress = $('#jobProgress');
+    el.progChip = $('#progChip');
+    el.progBar = $('#progBar');
+    el.progLabel = $('#progLabel');
+    el.progLog = $('#progLog');
+    el.progResult = $('#progResult');
+    el.progVideo = $('#progVideo');
+    el.progDownload = $('#progDownload');
+    el.jobList = $('#jobList');
+    el.jobCount = $('#jobCount');
+    el.bridgeUrl = $('#bridgeUrl');
+    el.bridgeToken = $('#bridgeToken');
+    el.bridgeChip = $('#bridgeChip');
+    el.bridgeStatus = $('#bridgeStatus');
+    el.promptPreview = $('#promptPreview');
+    el.copyPrompt = $('#copyPrompt');
+    el.copyHint = $('#copyHint');
+    el.toast = $('#toast');
+    el.modal = $('#modal');
+  }
+
+  /* ── 저장 ── */
+  function save(key, val) { try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) {} }
+  function load(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      return raw;
+    } catch (e) { return fallback; }
+  }
+  function loadJSON(key, fallback) {
+    var raw = load(key, null);
+    if (!raw) return fallback;
+    try { return JSON.parse(raw); } catch (e) { return fallback; }
+  }
+
+  /* ── 토스트 / 모달 ── */
+  var toastTimer = null;
+  function toast(msg, ms) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    requestAnimationFrame(function () { el.toast.classList.add('show'); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.toast.classList.remove('show');
+      setTimeout(function () { el.toast.hidden = true; }, 260);
+    }, ms || 2600);
+  }
+  function openModal() {
+    el.modal.hidden = false;
+  }
+  function closeModal() { el.modal.hidden = true; }
+
+  /* ── 탭 ── */
+  function setTab(name, push) {
+    $$('.tab').forEach(function (b) {
+      var on = b.dataset.tab === name;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('.panel').forEach(function (p) {
+      var on = p.id === 'panel-' + name;
+      p.classList.toggle('is-active', on);
+      p.hidden = !on;
+    });
+    if (name === 'jobs') renderJobs();
+    if (push !== false) {
+      try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+
+  /* ── 자막 파싱 ── */
+  function getCaptions() {
+    return el.captionInput.value.split('\n')
+      .map(function (l) { return l.replace(/\s+/g, ' ').trim(); })
+      .filter(function (l) { return l.length > 0; });
+  }
+
+  /* ── 9:16 프리뷰 ── */
+  function frameStyleName() { return STYLES[state.style].name; }
+
+  function ensureMedia() {
+    var active = state.clips[state.activeClip];
+    if (active && active.kind === 'video' && active.url) {
+      if (state.preview.videoSrc === active.url) return;
+      state.preview.videoSrc = active.url;
+      el.frameMedia.innerHTML = '<video id="frameVideo" playsinline muted loop></video>';
+      var v = $('#frameVideo', el.frameMedia);
+      v.src = active.url;
+      v.muted = true;
+      v.loop = true;
+      state.preview.videoEl = v;
+      v.play().catch(function () {});
+      return;
+    }
+    state.preview.videoEl = null;
+    if (state.preview.videoSrc === '__sample__' + state.activeClip) return;
+    state.preview.videoSrc = '__sample__' + state.activeClip;
+    var variant = active && active.kind === 'sample' ? (active.variant % 3) : (state.activeClip % 3);
+    el.frameMedia.innerHTML = '<div class="sample-bg b' + variant + '"></div><div class="sample-grain"></div>';
+  }
+
+  function paintCaption(animate) {
+    var caps = getCaptions();
+    var style = STYLES[state.style];
+    el.phoneFrame.dataset.style = style.key;
+    el.frameStyleName.textContent = style.name;
+
+    var text = caps.length ? caps[Math.min(state.preview.index, caps.length - 1)] : '자막을 적으면 여기에 바로 보여요';
+    var apply = function () {
+      el.frameCaption.innerHTML = '';
+      var span = document.createElement('span');
+      span.className = 'cap-line';
+      span.textContent = text;
+      el.frameCaption.appendChild(span);
+      el.frameCaption.classList.toggle('long', text.length > 26);
+    };
+    if (animate) {
+      el.frameCaption.classList.add('swap');
+      setTimeout(function () { apply(); el.frameCaption.classList.remove('swap'); }, 130);
+    } else {
+      apply();
+    }
+
+    el.previewBadge.textContent = caps.length
+      ? Math.min(state.preview.index + 1, caps.length) + ' / ' + caps.length + ' 컷'
+      : '자막 없음';
+    el.cutNowLabel.textContent = caps.length
+      ? Math.min(state.preview.index + 1, caps.length) + '컷 · ' + (style.desc || '')
+      : '자막을 적어 주세요';
+  }
+
+  function resetPreview(animate) {
+    state.preview.index = 0;
+    state.preview.elapsed = 0;
+    el.frameProgress.style.width = '0%';
+    paintCaption(!!animate);
+  }
+
+  function tick() {
+    if (!state.preview.playing) return;
+    var caps = getCaptions();
+    if (!caps.length) { el.frameProgress.style.width = '0%'; return; }
+    state.preview.elapsed += 100;
+    var total = caps.length * CUT_MS;
+    if (state.preview.elapsed >= total) state.preview.elapsed = 0;
+    var idx = Math.floor(state.preview.elapsed / CUT_MS);
+    if (idx !== state.preview.index) {
+      state.preview.index = idx;
+      paintCaption(true);
+    }
+    el.frameProgress.style.width = ((state.preview.elapsed % CUT_MS) / CUT_MS * 100) + '%';
+  }
+
+  function startPreview() {
+    if (state.preview.timer) clearInterval(state.preview.timer);
+    state.preview.timer = setInterval(tick, 100);
+    el.playBtn.textContent = state.preview.playing ? '❚❚ 일시정지' : '▶︎ 재생';
+  }
+  function setPlaying(on) {
+    state.preview.playing = on;
+    el.playBtn.textContent = on ? '❚❚ 일시정지' : '▶︎ 재생';
+    if (state.preview.videoEl) {
+      if (on) state.preview.videoEl.play().catch(function () {});
+      else state.preview.videoEl.pause();
+    }
+    if (on) paintCaption(false);
+  }
+
+  /* ── 클립 ── */
+  function fmtDur(sec) {
+    if (!sec || isNaN(sec)) return '';
+    var s = Math.round(sec);
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+
+  function renderClips() {
+    el.clipList.innerHTML = '';
+    state.clips.forEach(function (c, i) {
+      var d = document.createElement('div');
+      d.className = 'clip' + (i === state.activeClip ? ' is-active' : '');
+      d.dataset.index = String(i);
+
+      var thumb = document.createElement('div');
+      thumb.className = 'clip-thumb' + (c.kind === 'sample' ? ' sample-' + (c.variant % 3) : '');
+      if (c.thumb) thumb.style.backgroundImage = 'url(' + c.thumb + ')';
+      d.appendChild(thumb);
+
+      var top = document.createElement('div');
+      top.className = 'clip-top';
+      var idx = document.createElement('span');
+      idx.className = 'clip-idx';
+      idx.textContent = String(i + 1);
+      var del = document.createElement('button');
+      del.className = 'clip-del';
+      del.type = 'button';
+      del.setAttribute('aria-label', (i + 1) + '번 클립 삭제');
+      del.textContent = '✕';
+      del.addEventListener('click', function (ev) { ev.stopPropagation(); removeClip(i); });
+      top.appendChild(idx);
+      top.appendChild(del);
+      d.appendChild(top);
+
+      if (c.duration) {
+        var dur = document.createElement('span');
+        dur.className = 'clip-dur';
+        dur.textContent = fmtDur(c.duration);
+        d.appendChild(dur);
+      }
+
+      var foot = document.createElement('div');
+      foot.className = 'clip-foot';
+      var nm = document.createElement('span');
+      nm.className = 'clip-name';
+      nm.textContent = c.name;
+      var mv = document.createElement('div');
+      mv.className = 'clip-move';
+      var up = document.createElement('button');
+      up.type = 'button'; up.textContent = '▲'; up.disabled = i === 0;
+      up.setAttribute('aria-label', '위로 이동');
+      up.addEventListener('click', function (ev) { ev.stopPropagation(); moveClip(i, -1); });
+      var down = document.createElement('button');
+      down.type = 'button'; down.textContent = '▼'; down.disabled = i === state.clips.length - 1;
+      down.setAttribute('aria-label', '아래로 이동');
+      down.addEventListener('click', function (ev) { ev.stopPropagation(); moveClip(i, 1); });
+      mv.appendChild(up); mv.appendChild(down);
+      foot.appendChild(nm); foot.appendChild(mv);
+      d.appendChild(foot);
+
+      d.addEventListener('click', function () {
+        state.activeClip = i;
+        state.preview.videoSrc = null;
+        ensureMedia();
+        renderClips();
+      });
+
+      el.clipList.appendChild(d);
+    });
+
+    el.clipCount.textContent = state.clips.length + '개';
+  }
+
+  function moveClip(i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= state.clips.length) return;
+    var tmp = state.clips[i];
+    state.clips[i] = state.clips[j];
+    state.clips[j] = tmp;
+    if (state.activeClip === i) state.activeClip = j;
+    else if (state.activeClip === j) state.activeClip = i;
+    renderClips();
+  }
+
+  function removeClip(i) {
+    var c = state.clips[i];
+    if (c && c.url) { try { URL.revokeObjectURL(c.url); } catch (e) {} }
+    state.clips.splice(i, 1);
+    if (state.activeClip >= state.clips.length) state.activeClip = Math.max(0, state.clips.length - 1);
+    state.preview.videoSrc = null;
+    ensureMedia();
+    renderClips();
+    toast(state.clips.length ? '클립을 지웠어요' : '클립을 모두 지웠어요. 샘플로 미리 볼 수 있어요');
+  }
+
+  function addSampleClips() {
+    var variants = [0, 1, 2];
+    for (var i = 0; i < 3; i++) {
+      if (state.clips.length >= MAX_CLIPS) break;
+      state.clips.push({ id: 'sample-' + Date.now() + '-' + i, kind: 'sample', name: '샘플 컷 ' + (i + 1), variant: variants[i] });
+    }
+    state.activeClip = 0;
+    state.preview.videoSrc = null;
+    ensureMedia();
+    renderClips();
+    if (!getCaptions().length) {
+      el.captionInput.value = DEMO_CAPTIONS;
+      el.cutCount.textContent = getCaptions().length + '컷';
+      if (!el.scriptInput.value.trim()) el.scriptInput.value = DEMO_SCRIPT;
+      resetPreview(false);
+      saveDraft();
+    }
+    toast('샘플 3컷을 넣었어요. 자막을 바꾸면 미리보기가 바로 따라와요');
+  }
+
+  function videoThumb(file) {
+    return new Promise(function (resolve) {
+      var v = document.createElement('video');
+      var done = false;
+      var finish = function (obj) { if (done) return; done = true; resolve(obj); };
+      try {
+        v.preload = 'metadata';
+        v.muted = true;
+        v.playsInline = true;
+        v.setAttribute('playsinline', '');
+        v.src = URL.createObjectURL(file);
+      } catch (e) { return finish({}); }
+      v.onloadeddata = function () {
+        try { v.currentTime = Math.min(0.2, (v.duration || 1) / 2); } catch (e) {}
+      };
+      v.onseeked = function () {
+        try {
+          var cw = 126, ch = 224;
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          var vw = v.videoWidth || 9, vh = v.videoHeight || 16;
+          var scale = Math.max(cw / vw, ch / vh);
+          var dw = vw * scale, dh = vh * scale;
+          ctx.drawImage(v, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+          finish({ thumb: c.toDataURL('image/jpeg', 0.72), duration: v.duration && isFinite(v.duration) ? v.duration : 0 });
+        } catch (e) { finish({}); }
+      };
+      v.onerror = function () { finish({}); };
+      setTimeout(function () { finish({}); }, 5000);
+    });
+  }
+
+  function addFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    var room = MAX_CLIPS - state.clips.length;
+    if (room <= 0) { toast('클립은 최대 ' + MAX_CLIPS + '개까지예요'); return; }
+    if (list.length > room) {
+      list = list.slice(0, room);
+      toast('클립은 최대 ' + MAX_CLIPS + '개라 ' + room + '개만 넣었어요');
+    }
+    var totalBytes = 0;
+    list.forEach(function (file, i) {
+      var clip = {
+        id: 'v-' + Date.now() + '-' + i,
+        kind: 'video',
+        name: file.name.replace(/\.[^.]+$/, '').slice(0, 18),
+        file: file,
+        url: URL.createObjectURL(file),
+        thumb: null,
+        duration: 0
+      };
+      state.clips.push(clip);
+      totalBytes += file.size || 0;
+      videoThumb(file).then(function (info) {
+        clip.thumb = info.thumb || null;
+        clip.duration = info.duration || 0;
+        renderClips();
+      });
+    });
+    if (state.clips.length === list.length) { state.activeClip = 0; state.preview.videoSrc = null; }
+    ensureMedia();
+    renderClips();
+    if (totalBytes > 120 * 1024 * 1024) toast('파일이 커서 업로드에 시간이 걸릴 수 있어요');
+  }
+
+  /* ── 스타일 ── */
+  function setStyle(key, animate) {
+    if (!STYLES[key]) return;
+    state.style = key;
+    $$('.preset').forEach(function (b) {
+      var on = b.dataset.style === key;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    paintCaption(!!animate);
+    saveDraft();
+  }
+
+  /* ── 엔진 모드 ── */
+  function setEngine(mode) {
+    state.engine = mode;
+    $$('.seg').forEach(function (b) {
+      var on = b.dataset.engine === mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (mode === 'pc') {
+      el.engineHint.textContent = '클립을 올리고 자막만 정하면, 이 PC의 캡컷이 대신 편집해 mp4로 돌려줍니다.';
+      el.renderBtn.textContent = '🚀 PC 캡컷으로 릴스 제작';
+      el.renderBtn.disabled = false;
+      el.renderHint.textContent = state.bridge.status === 'on'
+        ? 'PC가 연결돼 있어요. 누르면 바로 캡컷이 시작됩니다.'
+        : 'PC 연결 전에는 데모 미리보기로 확인할 수 있어요.';
+    } else {
+      el.engineHint.textContent = '2단계 웹 자체 렌더링은 같은 spec을 브라우저에서 그리는 엔진이에요. 지금은 준비 중이라 PC 캡컷으로 만들어집니다.';
+      el.renderBtn.textContent = '🎨 웹 렌더링 준비 중 (2단계)';
+      el.renderBtn.disabled = true;
+      el.renderHint.textContent = '화면·spec 구조는 그대로 두고 엔진만 갈아 끼우면 됩니다.';
+      toast('2단계 웹 렌더러는 준비 중이에요. 지금은 PC 캡컷으로 만들 수 있어요');
+    }
+    save(LS.engine, mode);
+  }
+
+  /* ── 연결 상태 ── */
+  function renderConn() {
+    var on = state.bridge.status === 'on';
+    var checking = state.bridge.status === 'checking';
+    var error = state.bridge.status === 'error';
+
+    el.connPill.dataset.state = checking ? 'checking' : (on ? 'on' : (error ? 'error' : 'off'));
+    el.connPillText.textContent = checking ? '연결 확인 중' : (on ? 'PC 연결됨' : (error ? '연결 실패' : 'PC 미연결'));
+
+    el.studioConnText.textContent = on
+      ? 'PC 연결됨 (Windows CapCut)'
+      : (checking ? 'PC 연결 확인 중…' : 'PC 미연결 (데모 미리보기 모드)');
+    el.studioConnChip.textContent = on ? 'LIVE' : (checking ? '…' : 'DEMO');
+    el.studioConnChip.className = 'chip ' + (on ? 'chip-ok' : 'chip-muted');
+
+    el.bridgeChip.textContent = on ? '연결됨' : (error ? '실패' : '미연결');
+    el.bridgeChip.className = 'chip ' + (on ? 'chip-ok' : (error ? 'chip-danger' : 'chip-muted'));
+
+    if (state.engine === 'pc') {
+      el.renderHint.textContent = on
+        ? 'PC가 연결돼 있어요. 누르면 바로 캡컷이 시작됩니다.'
+        : 'PC 연결 전에는 데모 미리보기로 확인할 수 있어요.';
+    }
+  }
+
+  /* ── 브릿지 통신 ── */
+  function normUrl(raw) {
+    var u = (raw || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) {
+      var isPrivate = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u);
+      u = (isPrivate ? 'http://' : 'https://') + u;
+    }
+    return u.replace(/\/+$/, '');
+  }
+
+  function apiPath(path) {
+    return state.bridge.url.replace(/\/+$/, '') + path;
+  }
+
+  async function apiFetch(path, opts, timeoutMs) {
+    var headers = Object.assign({}, (opts && opts.headers) || {});
+    if (state.bridge.token) headers.Authorization = 'Bearer ' + state.bridge.token;
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 30000) : null;
+    try {
+      var res = await fetch(apiPath(path), Object.assign({}, opts || {}, {
+        headers: headers,
+        signal: ctrl ? ctrl.signal : undefined,
+        mode: 'cors'
+      }));
+      var text = await res.text();
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text }; }
+      if (!res.ok) {
+        var err = new Error((data && (data.detail || data.message)) || ('HTTP ' + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function friendlyError(e) {
+    if (e && e.name === 'AbortError') return '응답이 너무 늦어요. PC 브릿지가 켜져 있는지 확인해 주세요.';
+    if (e && e.status === 401) return '토큰이 맞지 않아요. PC의 .env BRIDGE_TOKEN 값을 다시 붙여 주세요.';
+    if (e && e.status === 404) return '브릿지 주소나 작업 ID를 찾지 못했어요. 주소 끝에 / 가 없는지 확인해 주세요.';
+    if (e && e.status === 413) return '파일이 너무 커요. 클립을 줄이거나 짧게 잘라 주세요.';
+    if (e && e.status >= 500) return 'PC 쪽에서 작업이 실패했어요. 브릿지 콘솔 로그를 확인해 주세요.';
+    if (e instanceof TypeError) return 'PC 브릿지에 닿지 않아요. ① PC에서 start_bridge.bat 이 켜져 있는지 ② 터널 주소가 바뀌지 않았는지 확인해 주세요.';
+    return (e && e.message) || '알 수 없는 오류가 났어요.';
+  }
+
+  async function checkHealth(silent) {
+    if (!state.bridge.url) {
+      state.bridge.status = 'off';
+      renderConn();
+      if (!silent) toast('먼저 PC 브릿지 주소를 넣어 주세요');
+      return false;
+    }
+    state.bridge.status = 'checking';
+    renderConn();
+    if (!silent) {
+      el.bridgeStatus.hidden = false;
+      el.bridgeStatus.className = 'status-line wait';
+      el.bridgeStatus.textContent = '연결을 확인하고 있어요…';
+    }
+    var t0 = Date.now();
+    try {
+      var data = await apiFetch('/health', { method: 'GET' }, 12000);
+      var ms = Date.now() - t0;
+      state.bridge.status = 'on';
+      state.bridge.engine = (data && (data.engine || data.mode)) || 'capcut';
+      renderConn();
+      if (!silent) {
+        el.bridgeStatus.hidden = false;
+        el.bridgeStatus.className = 'status-line';
+        el.bridgeStatus.textContent = '연결됐어요 · ' + ms + 'ms · 엔진 ' + state.bridge.engine +
+          (data && data.capcut ? ' · 캡컷 어댑터 확인' : '');
+      }
+      return true;
+    } catch (e) {
+      state.bridge.status = 'error';
+      renderConn();
+      if (!silent) {
+        el.bridgeStatus.hidden = false;
+        el.bridgeStatus.className = 'status-line err';
+        el.bridgeStatus.textContent = friendlyError(e);
+      }
+      return false;
+    }
+  }
+
+  /* ── spec ── */
+  function buildSpec(captions) {
+    var st = STYLES[state.style];
+    return {
+      app: 'reels-studio',
+      version: 1,
+      title: (captions[0] || '릴스').slice(0, 60),
+      script: el.scriptInput.value.trim(),
+      captions: captions,
+      style: Object.assign({ preset: st.key, name: st.name, desc: st.desc }, st.props),
+      ratio: '9:16',
+      resolution: { width: 1080, height: 1920 },
+      captionDurationMs: CUT_MS,
+      clips: state.clips.map(function (c, i) {
+        return { index: i, name: c.name, kind: c.kind, hasFile: c.kind === 'video' };
+      }),
+      engine: state.engine === 'pc' ? 'pc-capcut' : 'web-render',
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  /* ── 작업 제출 ── */
+  function setProgress(stateName, pct, label, chipClass) {
+    el.jobProgress.hidden = false;
+    el.progChip.className = 'chip ' + (chipClass || 'chip-run');
+    el.progChip.textContent = stateName;
+    if (pct === null || pct === undefined) {
+      el.progBar.classList.add('indeterminate');
+      el.progBar.style.width = '';
+    } else {
+      el.progBar.classList.remove('indeterminate');
+      el.progBar.style.width = pct + '%';
+    }
+    if (label) el.progLabel.textContent = label;
+  }
+  function appendLog(line) {
+    el.progLog.textContent += (el.progLog.textContent ? '\n' : '') + line;
+    el.progLog.scrollTop = el.progLog.scrollHeight;
+  }
+
+  function downloadUrl(jobId) {
+    var base = state.bridge.url.replace(/\/+$/, '');
+    return base + '/api/jobs/' + encodeURIComponent(jobId) + '/download' +
+      (state.bridge.token ? '?token=' + encodeURIComponent(state.bridge.token) : '');
+  }
+
+  function upsertJob(rec) {
+    var i = -1;
+    state.jobs.forEach(function (j, k) { if (j.jobId === rec.jobId) i = k; });
+    if (i >= 0) state.jobs[i] = Object.assign({}, state.jobs[i], rec);
+    else state.jobs.unshift(rec);
+    if (state.jobs.length > 30) state.jobs.length = 30;
+    save(LS.jobs, state.jobs);
+    renderJobs();
+  }
+
+  async function submitJob() {
+    var captions = getCaptions();
+    if (!captions.length) {
+      toast('컷별 자막을 한 줄 이상 적어 주세요');
+      el.captionInput.focus();
+      el.captionInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (!state.bridge.url) { openModal(); return; }
+
+    var spec = buildSpec(captions);
+    var fd = new FormData();
+    fd.append('spec', JSON.stringify(spec));
+    state.clips.forEach(function (c) {
+      if (c.kind === 'video' && c.file) fd.append('clips', c.file, c.name + '.mp4');
+    });
+
+    el.jobProgress.hidden = false;
+    el.progLog.textContent = '';
+    el.progResult.hidden = true;
+    el.progVideo.removeAttribute('src');
+    el.renderBtn.disabled = true;
+    setProgress('요청 중', null, 'PC 브릿지에 클립과 자막을 보내고 있어요…');
+    appendLog('POST ' + apiPath('/api/jobs'));
+    appendLog('클립 ' + state.clips.filter(function (c) { return c.kind === 'video'; }).length + '개 · 자막 ' + captions.length + '컷 · 스타일 ' + STYLES[state.style].name);
+    el.jobProgress.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    var created;
+    try {
+      created = await apiFetch('/api/jobs', { method: 'POST', body: fd }, 240000);
+    } catch (e) {
+      setProgress('실패', 0, friendlyError(e), 'chip-danger');
+      appendLog('✕ ' + friendlyError(e));
+      el.renderBtn.disabled = false;
+      return;
+    }
+
+    var jobId = created && (created.id || created.job_id);
+    if (!jobId) {
+      setProgress('실패', 0, 'PC가 작업 번호를 주지 않았어요', 'chip-danger');
+      el.renderBtn.disabled = false;
+      return;
+    }
+
+    var rec = {
+      jobId: jobId,
+      title: captions[0].slice(0, 40),
+      cuts: captions.length,
+      style: STYLES[state.style].name,
+      clips: state.clips.length,
+      createdAt: new Date().toISOString(),
+      status: 'running',
+      bridgeUrl: state.bridge.url
+    };
+    upsertJob(rec);
+    appendLog('작업 번호 ' + jobId + ' 접수');
+
+    var logsSeen = 0;
+    var fails = 0;
+    var startedAt = Date.now();
+
+    while (Date.now() - startedAt < 15 * 60 * 1000) {
+      await sleep(1500);
+      var info;
+      try {
+        info = await apiFetch('/api/jobs/' + encodeURIComponent(jobId), { method: 'GET' }, 20000);
+        fails = 0;
+      } catch (e) {
+        fails++;
+        appendLog('… 상태 확인 실패(' + fails + '): ' + friendlyError(e));
+        if (fails >= 5) {
+          setProgress('실패', 0, 'PC와 연결이 끊겼어요', 'chip-danger');
+          upsertJob({ jobId: jobId, status: 'failed' });
+          el.renderBtn.disabled = false;
+          return;
+        }
+        continue;
+      }
+
+      var logs = (info && info.logs) || [];
+      for (var i = logsSeen; i < logs.length; i++) appendLog(String(logs[i]));
+      logsSeen = Math.max(logsSeen, logs.length);
+
+      var st = (info && info.status) || 'running';
+      var pct = typeof info.progress === 'number' ? Math.max(0, Math.min(100, info.progress)) : null;
+
+      if (st === 'queued') setProgress('대기', pct === null ? 3 : pct, 'PC가 앞 작업을 끝내고 있어요…');
+      else if (st === 'running') setProgress('진행 중', pct === null ? null : Math.max(4, pct), '캡컷이 편집하고 있어요…');
+      else if (st === 'done') {
+        if (info && info.hasOutput === false) {
+          setProgress('검증 완료', 100, (info.note || '입력 검사만 마쳤어요. PC에 ffmpeg나 캡컷 어댑터가 필요해요.'), 'chip-warn');
+          upsertJob({ jobId: jobId, status: 'done', note: info.note || '' });
+          el.renderBtn.disabled = false;
+          return;
+        }
+        setProgress('완료', 100, '릴스가 완성됐어요 · mp4로 받아 보세요', 'chip-ok');
+        var url = downloadUrl(jobId);
+        el.progResult.hidden = false;
+        el.progVideo.src = url;
+        el.progDownload.href = url;
+        el.progDownload.setAttribute('download', 'reels-' + jobId.slice(0, 8) + '.mp4');
+        upsertJob({ jobId: jobId, status: 'done', completedAt: new Date().toISOString() });
+        el.renderBtn.disabled = false;
+        toast('🎬 릴스 완성! mp4를 받아 보세요');
+        return;
+      } else if (st === 'failed') {
+        setProgress('실패', 0, (info && info.error) || 'PC에서 작업이 실패했어요', 'chip-danger');
+        upsertJob({ jobId: jobId, status: 'failed', error: (info && info.error) || '' });
+        el.renderBtn.disabled = false;
+        return;
+      } else {
+        setProgress(st, pct, '진행 상태를 기다리고 있어요…');
+      }
+    }
+    setProgress('시간 초과', null, '15분이 지나 확인을 멈췄어요. 작업 내역에서 다시 확인해 주세요', 'chip-warn');
+    el.renderBtn.disabled = false;
+  }
+
+  /* ── 작업 내역 ── */
+  var STATUS_LABEL = { running: '진행 중', done: '완료', failed: '실패', queued: '대기' };
+  var STATUS_CHIP = { running: 'chip-run', done: 'chip-ok', failed: 'chip-danger', queued: 'chip-muted' };
+
+  function fmtWhen(iso) {
+    try {
+      var d = new Date(iso);
+      var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+      var dd = ('0' + d.getDate()).slice(-2);
+      var hh = ('0' + d.getHours()).slice(-2);
+      var mi = ('0' + d.getMinutes()).slice(-2);
+      return mm + '.' + dd + ' ' + hh + ':' + mi;
+    } catch (e) { return ''; }
+  }
+
+  function renderJobs() {
+    el.jobCount.textContent = state.jobs.length + '건';
+    el.jobList.innerHTML = '';
+    if (!state.jobs.length) {
+      var empty = document.createElement('div');
+      empty.className = 'job-empty';
+      empty.innerHTML = '<span class="big">🎬</span>아직 만든 릴스가 없어요.<br>제작 탭에서 클립과 자막을 넣고 첫 릴스를 만들어 보세요.';
+      el.jobList.appendChild(empty);
+      return;
+    }
+    state.jobs.forEach(function (j) {
+      var card = document.createElement('div');
+      card.className = 'job';
+
+      var top = document.createElement('div');
+      top.className = 'job-top';
+      var titleWrap = document.createElement('div');
+      var t = document.createElement('p');
+      t.className = 'job-title';
+      t.textContent = j.title || '릴스 작업';
+      titleWrap.appendChild(t);
+      var chip = document.createElement('span');
+      chip.className = 'chip ' + (STATUS_CHIP[j.status] || 'chip-muted');
+      chip.textContent = STATUS_LABEL[j.status] || j.status;
+      var del = document.createElement('button');
+      del.className = 'job-remove';
+      del.type = 'button';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', '내역에서 지우기');
+      del.addEventListener('click', function () {
+        state.jobs = state.jobs.filter(function (x) { return x.jobId !== j.jobId; });
+        save(LS.jobs, state.jobs);
+        renderJobs();
+        toast('내역에서 지웠어요 (PC의 mp4는 그대로예요)');
+      });
+      var right = document.createElement('div');
+      right.className = 'row gap';
+      right.appendChild(chip);
+      right.appendChild(del);
+      top.appendChild(titleWrap);
+      top.appendChild(right);
+      card.appendChild(top);
+
+      var meta = document.createElement('div');
+      meta.className = 'job-meta';
+      [fmtWhen(j.createdAt), (j.cuts || 0) + '컷', j.style || '', (j.clips || 0) + '클립'].forEach(function (m) {
+        if (!m) return;
+        var s = document.createElement('span');
+        s.textContent = m;
+        meta.appendChild(s);
+      });
+      card.appendChild(meta);
+
+      if (j.status === 'done' && j.note) {
+        var note = document.createElement('p');
+        note.className = 'hint';
+        note.textContent = j.note;
+        card.appendChild(note);
+      }
+
+      var actions = document.createElement('div');
+      actions.className = 'job-actions';
+
+      if (j.status === 'done' && j.note) {
+        var againOnly = document.createElement('button');
+        againOnly.className = 'btn btn-ghost';
+        againOnly.type = 'button';
+        againOnly.textContent = '다시 실행';
+        againOnly.addEventListener('click', function () { rerun(j); });
+        actions.appendChild(againOnly);
+        card.appendChild(actions);
+        el.jobList.appendChild(card);
+        return;
+      }
+
+      if (j.status === 'done') {
+        var dl = document.createElement('a');
+        dl.className = 'btn btn-lavender';
+        dl.href = j.bridgeUrl === state.bridge.url || !state.bridge.url ? downloadUrl(j.jobId)
+          : j.bridgeUrl.replace(/\/+$/, '') + '/api/jobs/' + encodeURIComponent(j.jobId) + '/download?token=' + encodeURIComponent(state.bridge.token || '');
+        dl.textContent = 'mp4 다운로드';
+        dl.setAttribute('download', 'reels-' + String(j.jobId).slice(0, 8) + '.mp4');
+        actions.appendChild(dl);
+      }
+
+      var again = document.createElement('button');
+      again.className = 'btn btn-ghost';
+      again.type = 'button';
+      again.textContent = j.status === 'done' ? '한 번 더' : '다시 실행';
+      again.addEventListener('click', function () { rerun(j); });
+      actions.appendChild(again);
+      card.appendChild(actions);
+
+      el.jobList.appendChild(card);
+    });
+  }
+
+  async function rerun(j) {
+    if (!state.bridge.url || state.bridge.status !== 'on') {
+      toast('PC 연결이 필요해요. PC 연결 탭에서 먼저 연결해 주세요');
+      setTab('setup');
+      return;
+    }
+    el.jobProgress.hidden = false;
+    el.progLog.textContent = '';
+    el.progResult.hidden = true;
+    setProgress('재실행', null, '같은 클립·자막으로 다시 만들고 있어요…');
+    try {
+      var res = await apiFetch('/api/jobs/' + encodeURIComponent(j.jobId) + '/rerun', { method: 'POST' }, 60000);
+      var newId = (res && (res.id || res.job_id)) || j.jobId;
+      upsertJob({ jobId: newId, title: j.title, cuts: j.cuts, style: j.style, clips: j.clips, createdAt: new Date().toISOString(), status: 'running', bridgeUrl: state.bridge.url });
+      setTab('studio');
+      toast('다시 실행을 시작했어요 · 작업 ' + String(newId).slice(0, 8));
+      pollExisting(newId);
+    } catch (e) {
+      setProgress('실패', 0, friendlyError(e), 'chip-danger');
+      appendLog('✕ ' + friendlyError(e));
+      setTab('studio');
+    }
+  }
+
+  async function pollExisting(jobId) {
+    var logsSeen = 0, startedAt = Date.now();
+    while (Date.now() - startedAt < 15 * 60 * 1000) {
+      await sleep(1500);
+      var info;
+      try { info = await apiFetch('/api/jobs/' + encodeURIComponent(jobId), { method: 'GET' }, 20000); }
+      catch (e) { continue; }
+      var logs = (info && info.logs) || [];
+      for (var i = logsSeen; i < logs.length; i++) appendLog(String(logs[i]));
+      logsSeen = Math.max(logsSeen, logs.length);
+      var st = (info && info.status) || 'running';
+      var pct = typeof info.progress === 'number' ? info.progress : null;
+      if (st === 'done') {
+        if (info && info.hasOutput === false) {
+          setProgress('검증 완료', 100, info.note || '입력 검사만 마쳤어요', 'chip-warn');
+          upsertJob({ jobId: jobId, status: 'done', note: info.note || '' });
+          return;
+        }
+        setProgress('완료', 100, '릴스가 완성됐어요', 'chip-ok');
+        var url = downloadUrl(jobId);
+        el.progResult.hidden = false;
+        el.progVideo.src = url;
+        el.progDownload.href = url;
+        upsertJob({ jobId: jobId, status: 'done' });
+        return;
+      }
+      if (st === 'failed') {
+        setProgress('실패', 0, (info && info.error) || '작업이 실패했어요', 'chip-danger');
+        upsertJob({ jobId: jobId, status: 'failed' });
+        return;
+      }
+      setProgress(st === 'queued' ? '대기' : '진행 중', pct, '캡컷이 편집하고 있어요…');
+    }
+  }
+
+  /* ── 클로드코드 프롬프트 복사 ── */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        resolve();
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function bindCopyPrompt() {
+    el.copyPrompt.addEventListener('click', function () {
+      copyText(PROMPT).then(function () {
+        el.copyPrompt.textContent = '✓ 복사됐어요';
+        el.copyHint.textContent = '윈도우 PC 클로드코드에 붙여넣으면 브릿지 설치·실행까지 진행해요.';
+        toast('클로드코드 프롬프트를 복사했어요');
+        setTimeout(function () {
+          el.copyPrompt.textContent = '📋 클로드코드 프롬프트 복사';
+        }, 2600);
+      }).catch(function () {
+        el.copyHint.textContent = '자동 복사가 막혔어요. 아래 "프롬프트 미리 보기"를 열어 길게 눌러 복사해 주세요.';
+        el.promptPreview.parentElement.open = true;
+        el.promptPreview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
+  /* ── 초기화 ── */
+  function bind() {
+    $$('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab); });
+    });
+
+    el.addClipBtn.addEventListener('click', function () { el.clipInput.click(); });
+    el.clipInput.addEventListener('change', function () {
+      addFiles(el.clipInput.files);
+      el.clipInput.value = '';
+    });
+    el.sampleBtn.addEventListener('click', addSampleClips);
+
+    el.scriptInput.addEventListener('input', function () { saveDraft(); });
+    el.captionInput.addEventListener('input', function () {
+      el.cutCount.textContent = getCaptions().length + '컷';
+      resetPreview(true);
+      saveDraft();
+    });
+
+    el.presetList.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.preset');
+      if (b) setStyle(b.dataset.style, true);
+    });
+
+    $$('.seg').forEach(function (b) {
+      b.addEventListener('click', function () { setEngine(b.dataset.engine); });
+    });
+
+    el.playBtn.addEventListener('click', function () { setPlaying(!state.preview.playing); });
+    el.restartBtn.addEventListener('click', function () {
+      state.preview.elapsed = 0;
+      resetPreview(false);
+      toast('프리뷰를 처음으로 돌렸어요');
+    });
+
+    el.renderBtn.addEventListener('click', submitJob);
+
+    el.connPill.addEventListener('click', function () {
+      setTab('setup');
+      checkHealth(true).then(function (ok) { if (ok) toast('PC 브릿지 연결 확인됨'); });
+    });
+
+    el.bridgeUrl.value = state.bridge.url;
+    el.bridgeToken.value = state.bridge.token;
+    $('#saveBridge').addEventListener('click', function () {
+      var url = normUrl(el.bridgeUrl.value);
+      el.bridgeUrl.value = url;
+      state.bridge.url = url;
+      state.bridge.token = el.bridgeToken.value.trim();
+      save(LS.url, url);
+      save(LS.token, state.bridge.token);
+      renderConn();
+      toast(url ? '저장했어요 · 연결 테스트를 해 볼까요?' : '주소를 비웠어요');
+      if (url) checkHealth(false);
+    });
+    $('#testBridge').addEventListener('click', function () {
+      state.bridge.url = normUrl(el.bridgeUrl.value);
+      state.bridge.token = el.bridgeToken.value.trim();
+      save(LS.url, state.bridge.url);
+      save(LS.token, state.bridge.token);
+      checkHealth(false);
+    });
+    $('#toggleToken').addEventListener('click', function () {
+      var show = el.bridgeToken.type === 'password';
+      el.bridgeToken.type = show ? 'text' : 'password';
+      this.textContent = show ? '숨기기' : '보기';
+    });
+    el.bridgeUrl.addEventListener('blur', function () {
+      var v = normUrl(el.bridgeUrl.value);
+      if (v !== el.bridgeUrl.value) el.bridgeUrl.value = v;
+    });
+
+    el.modal.addEventListener('click', function (ev) {
+      if (ev.target === el.modal) closeModal();
+    });
+    $('#modalCancel').addEventListener('click', function () {
+      closeModal();
+      setTab('studio');
+      toast('데모 모드예요. 프리뷰로 자막·스타일을 먼저 확인해 보세요');
+      if (!getCaptions().length) addSampleClips();
+      setPlaying(true);
+    });
+    $('#modalGo').addEventListener('click', function () {
+      closeModal();
+      setTab('setup');
+      setTimeout(function () { el.bridgeUrl.focus(); }, 260);
+    });
+
+    bindCopyPrompt();
+  }
+
+  var draftTimer = null;
+  function saveDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function () {
+      save(LS.script, el.scriptInput.value);
+      save(LS.captions, el.captionInput.value);
+    }, 350);
+  }
+
+  function restore() {
+    state.bridge.url = normUrl(load(LS.url, ''));
+    state.bridge.token = load(LS.token, '');
+    state.jobs = loadJSON(LS.jobs, []);
+    state.engine = load(LS.engine, 'pc');
+    state.style = STYLES[load(LS.style, 'ohora')] ? load(LS.style, 'ohora') : 'ohora';
+    state.script = load(LS.script, '');
+    var caps = load(LS.captions, '');
+
+    var seen = load(LS.seen, '0') === '1';
+    if (!seen) {
+      el.scriptInput.value = DEMO_SCRIPT;
+      el.captionInput.value = DEMO_CAPTIONS;
+      addSampleClips();
+      save(LS.seen, '1');
+      setTimeout(function () { toast('샘플로 채워 뒀어요. 지우고 내 클립을 올리면 돼요'); }, 700);
+    } else {
+      el.scriptInput.value = state.script;
+      el.captionInput.value = caps;
+    }
+    el.cutCount.textContent = getCaptions().length + '컷';
+  }
+
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  function init() {
+    cache();
+    el.promptPreview.textContent = PROMPT;
+    restore();
+    setEngine(state.engine);
+    setStyle(state.style, false);
+    renderClips();
+    ensureMedia();
+    paintCaption(false);
+    renderConn();
+    renderJobs();
+    bind();
+    startPreview();
+    setPlaying(true);
+    var hash = (location.hash || '').replace('#', '');
+    if (hash === 'jobs' || hash === 'setup' || hash === 'studio') setTab(hash, false);
+    if (state.bridge.url) checkHealth(true);
+    registerSW();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

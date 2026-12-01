@@ -1,0 +1,26 @@
+{
+  "id": "/yeoni/reels-studio/",
+  "name": "릴스 스튜디오 · 살롱킥",
+  "short_name": "릴스 스튜디오",
+  "description": "폰에서 클립과 자막만 고르면, PC의 캡컷이 9:16 릴스를 대신 편집해 줍니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#F4F7FB",
+  "theme_color": "#F4F7FB",
+  "categories": ["productivity", "photo", "video"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "릴스 제작", "short_name": "제작", "url": "./#studio", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "작업 내역", "short_name": "작업내역", "url": "./#jobs", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "PC 연결", "short_name": "PC 연결", "url": "./#setup", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>릴스 스튜디오 · 살롱킥</title>
+<meta name="description" content="폰에서 클립과 자막만 고르면, PC의 캡컷이 9:16 릴스를 대신 편집해 줍니다. 살롱킥 릴스 스튜디오.">
+<meta name="theme-color" content="#F4F7FB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="릴스 스튜디오">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 9.2v5.6l4.6-2.8-4.6-2.8z" fill="currentColor"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>릴스 스튜디오</h1>
+        <p>SALON KICK · REELS</p>
+      </div>
+    </div>
+    <button class="conn-pill" id="connPill" data-state="off" aria-label="PC 연결 상태">
+      <span class="dot"></span><span id="connPillText">PC 미연결</span>
+    </button>
+  </header>
+
+  <main id="main">
+
+    <!-- ══════════ 제작 ══════════ -->
+    <section class="panel is-active" id="panel-studio" role="tabpanel" aria-labelledby="tab-studio">
+
+      <div class="card status-card">
+        <div class="row between gap">
+          <div>
+            <p class="label">연결 상태</p>
+            <p class="strong" id="studioConnText">PC 미연결 (데모 미리보기 모드)</p>
+          </div>
+          <span class="chip chip-muted" id="studioConnChip">DEMO</span>
+        </div>
+        <div class="engine-switch" role="group" aria-label="엔진 모드">
+          <button class="seg is-active" data-engine="pc" type="button">
+            PC 캡컷 원격 <em>1단계</em>
+          </button>
+          <button class="seg" data-engine="web" type="button">
+            웹 자체 렌더링 <em>2단계 예정</em>
+          </button>
+        </div>
+        <p class="hint" id="engineHint">클립을 올리고 자막만 정하면, 이 PC의 캡컷이 대신 편집해 mp4로 돌려줍니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>영상 클립</h2>
+          <span class="count" id="clipCount">0개</span>
+        </div>
+        <div class="clip-strip" id="clipList" aria-live="polite"></div>
+        <div class="row gap wrap">
+          <button class="btn btn-ghost file-btn" id="addClipBtn" type="button">
+            <span class="plus">＋</span> 클립 추가
+            <input type="file" id="clipInput" accept="video/*" multiple hidden>
+          </button>
+          <button class="btn btn-ghost" id="sampleBtn" type="button">샘플 릴스 테스트</button>
+        </div>
+        <p class="hint">세로 영상이 가장 잘 맞아요 · 최대 12개 · 순서는 위/아래 화살표로 바꿔요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>릴스 대본</h2>
+          <span class="hint">훅 → 본문 → CTA</span>
+        </div>
+        <textarea id="scriptInput" rows="3" placeholder="예) 속눈썹펌 3주 차, 아침에 눈 뜨자마자 화장 없이 나가는 법"></textarea>
+        <p class="hint">대본은 PC로 그대로 넘어가요. 컷 자막과 따로 적어도 됩니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>컷별 자막</h2>
+          <span class="count" id="cutCount">0컷</span>
+        </div>
+        <textarea id="captionInput" rows="5" placeholder="한 줄에 한 컷씩 적어 주세요&#10;예)&#10;속눈썹펌 3주 차&#10;아침 5분이 2분으로&#10;화장 없이 나가도 되는 눈&#10;이번 주 예약은 프로필 링크"></textarea>
+        <p class="hint">한 줄 = 한 컷. 해시태그는 넣지 않아요(요즘 쓰레드·릴스 톤).</p>
+
+        <div class="preset-list" id="presetList" role="radiogroup" aria-label="자막 스타일">
+          <button class="preset is-active" data-style="ohora" type="button" role="radio" aria-checked="true">
+            <span class="preset-thumb thumb-ohora"><i>속눈썹펌 3주 차</i></span>
+            <span class="preset-info"><b>오호라 톤</b><em>상단 여백 흰 산세리프</em></span>
+            <span class="preset-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="preset" data-style="bold" type="button" role="radio" aria-checked="false">
+            <span class="preset-thumb thumb-bold"><i>5분이 2분으로</i></span>
+            <span class="preset-info"><b>시선집중 볼드</b><em>굵은 화이트 + 블랙 외곽선</em></span>
+            <span class="preset-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="preset" data-style="lavender" type="button" role="radio" aria-checked="false">
+            <span class="preset-thumb thumb-lavender"><i>이번 주 예약 오픈</i></span>
+            <span class="preset-info"><b>살롱킥 라벤더</b><em>라벤더 포인트 뱃지</em></span>
+            <span class="preset-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card preview-card">
+        <div class="card-head">
+          <h2>9:16 프리뷰</h2>
+          <span class="count" id="previewBadge">1 / 1 컷</span>
+        </div>
+        <div class="phone-frame" id="phoneFrame" data-style="ohora">
+          <div class="frame-media" id="frameMedia"></div>
+          <div class="frame-vignette" aria-hidden="true"></div>
+          <div class="frame-caption" id="frameCaption">
+            <span class="cap-line">자막을 적으면 여기에 바로 보여요</span>
+          </div>
+          <div class="frame-watermark" aria-hidden="true">SALON KICK</div>
+          <div class="frame-progress"><i id="frameProgress"></i></div>
+          <div class="frame-meta">9:16 · <span id="frameStyleName">오호라 톤</span></div>
+        </div>
+        <div class="row between gap preview-controls">
+          <button class="btn btn-ghost small" id="playBtn" type="button">▶︎ 재생</button>
+          <span class="hint center" id="cutNowLabel">1컷</span>
+          <button class="btn btn-ghost small" id="restartBtn" type="button">⟲ 처음으로</button>
+        </div>
+      </div>
+
+      <div class="action-block">
+        <button class="btn btn-primary btn-lg btn-block" id="renderBtn" type="button">
+          🚀 PC 캡컷으로 릴스 제작
+        </button>
+        <p class="hint center" id="renderHint">PC 연결 전에는 데모 미리보기로 확인할 수 있어요.</p>
+      </div>
+
+      <div class="card progress-card" id="jobProgress" hidden>
+        <div class="card-head">
+          <h2>제작 진행</h2>
+          <span class="chip" id="progChip">대기</span>
+        </div>
+        <div class="bar"><i id="progBar"></i></div>
+        <p class="hint" id="progLabel">요청을 준비하고 있어요…</p>
+        <pre class="log" id="progLog"></pre>
+        <div class="result-box" id="progResult" hidden>
+          <video id="progVideo" playsinline controls></video>
+          <a class="btn btn-lavender btn-block" id="progDownload" download>mp4 다운로드</a>
+        </div>
+      </div>
+
+      <p class="foot-note">살롱킥 릴스 스튜디오 · 1단계 PC 캡컷 원격</p>
+    </section>
+
+    <!-- ══════════ 작업내역 ══════════ -->
+    <section class="panel" id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>작업 내역</h2>
+          <span class="count" id="jobCount">0건</span>
+        </div>
+        <div class="job-list" id="jobList"></div>
+      </div>
+      <p class="hint">작업 내역은 이 기기에만 저장돼요. 완성된 mp4는 PC 브릿지에서 다시 받을 수 있어요.</p>
+      <p class="foot-note">살롱킥 릴스 스튜디오 · Jobs</p>
+    </section>
+
+    <!-- ══════════ PC 연결 ══════════ -->
+    <section class="panel" id="panel-setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>PC 브릿지 연결</h2>
+          <span class="chip chip-muted" id="bridgeChip">미연결</span>
+        </div>
+        <label class="field">
+          <span>PC 브릿지 주소 (URL)</span>
+          <input id="bridgeUrl" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://xxxx.trycloudflare.com">
+        </label>
+        <label class="field">
+          <span>보안 토큰 (Bearer Token)</span>
+          <span class="input-row">
+            <input id="bridgeToken" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="start_bridge.bat 이 알려준 토큰">
+            <button class="btn btn-ghost small" id="toggleToken" type="button" aria-label="토큰 보기">보기</button>
+          </span>
+        </label>
+        <div class="row gap">
+          <button class="btn btn-primary grow" id="saveBridge" type="button">저장</button>
+          <button class="btn btn-ghost grow" id="testBridge" type="button">연결 테스트</button>
+        </div>
+        <div class="status-line" id="bridgeStatus" hidden></div>
+        <p class="hint">이 앱은 https예요. PC의 <code>http://192.168.x.x:8787</code> 주소는 브라우저가 막을 수 있으니, 클로드코드가 알려준 <b>https 터널 주소</b>를 넣어 주세요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>초간단 PC 연결 3단계</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-no">1</span>
+            <div><b>윈도우 PC에서 클로드코드 열기</b><span>캡컷이 설치된 그 PC에서요. 터미널이면 더 좋아요.</span></div>
+          </li>
+          <li>
+            <span class="step-no">2</span>
+            <div><b>아래 프롬프트 복사 → 붙여넣기</b><span>브릿지를 내려받고, 이미 있는 캡컷 자동화 코드에 연결해 실행까지 해요.</span></div>
+          </li>
+          <li>
+            <span class="step-no">3</span>
+            <div><b>나온 URL·토큰을 위에 붙이기</b><span><code>BRIDGE URL</code>·<code>BRIDGE TOKEN</code> 두 줄을 넣고 연결 테스트를 누르면 끝.</span></div>
+          </li>
+        </ol>
+        <button class="btn btn-lavender btn-block" id="copyPrompt" type="button">📋 클로드코드 프롬프트 복사</button>
+        <p class="hint center" id="copyHint">복사한 프롬프트를 윈도우 PC 클로드코드에 그대로 붙여넣으세요.</p>
+        <details class="details">
+          <summary>프롬프트 미리 보기</summary>
+          <pre class="log" id="promptPreview"></pre>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>구조 메모</h2><span class="chip chip-lav">2단계 대비</span></div>
+        <ul class="plain-list">
+          <li><b>프론트엔드</b> — 클립·자막·스타일을 <code>spec</code> 하나로 정리해 엔진에 넘깁니다.</li>
+          <li><b>엔진 1단계</b> — PC 브릿지(캡컷 자동화). 지금 쓰는 방식.</li>
+          <li><b>엔진 2단계</b> — 같은 <code>spec</code>을 웹 렌더러가 받아 자체 렌더링. 화면은 그대로 두고 엔진만 갈아 끼우면 됩니다.</li>
+        </ul>
+        <p class="hint">그래서 스타일 정의는 <code>spec.style</code>에 이름과 속성으로 함께 담아 보냅니다.</p>
+      </div>
+
+      <p class="foot-note">살롱킥 릴스 스튜디오 · v1.0 · <a href="https://github.com/cateyegirl90-ship-it/yeoni/tree/main/reels-studio" target="_blank" rel="noopener">GitHub</a></p>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="주요 화면">
+    <button class="tab is-active" id="tab-studio" data-tab="studio" role="tab" aria-selected="true" aria-controls="panel-studio" type="button">
+      <span class="tab-ico" aria-hidden="true">🎬</span><span class="tab-label">제작</span>
+    </button>
+    <button class="tab" id="tab-jobs" data-tab="jobs" role="tab" aria-selected="false" aria-controls="panel-jobs" type="button">
+      <span class="tab-ico" aria-hidden="true">📂</span><span class="tab-label">작업내역</span>
+    </button>
+    <button class="tab" id="tab-setup" data-tab="setup" role="tab" aria-selected="false" aria-controls="panel-setup" type="button">
+      <span class="tab-ico" aria-hidden="true">🔌</span><span class="tab-label">PC 연결</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">PC 연결이 필요해요</h3>
+    <p id="modalBody">지금은 데모 미리보기 모드예요. PC 브릿지를 연결하면 캡컷이 실제 mp4를 만들어 줍니다.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel" type="button">데모로 볼게요</button>
+      <button class="btn btn-primary" id="modalGo" type="button">PC 연결 설정</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
