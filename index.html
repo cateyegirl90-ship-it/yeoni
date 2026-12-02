@@ -422,7 +422,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.02</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.03</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -433,7 +433,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘 <b>아이라인 후기</b> 콘텐츠랑 <b>릴스 스튜디오 v1.2</b> PC 연결, <b>12/5 Npay 점검</b>이 있어요!</p>
+      <p>오늘 <b>입술 관리법</b> 콘텐츠랑 <b>동의서 웹앱 v3</b>(피부·속눈썹), <b>12/5 Npay 점검</b>이 있어요!</p>
     </div>
   </section>
 
@@ -599,16 +599,16 @@ const CARDS = [
   {
     id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"4건", tone:"pink",
     lines:[
-      "살롱킥 릴스 스튜디오 v1.2 배포",
-      "화요일 밤 9시 쓰레드 게시 완료",
-      "동의서 댓글 고정 DM 응대 중"
+      "수요일 밤 9시까지 쓰레드 게시",
+      "고조회수 5원칙 쓰레드 반영",
+      "릴스 스튜디오 v1.2 배포"
     ]
   },
   {
     id:"browedit", emoji:"💎", name:"BrowEdit · 스토어", count:"4건", tone:"blue",
     lines:[
+      "동의서 앱 피부·속눈썹 v2 완료",
       "12/05 새벽 Npay 재해복구훈련",
-      "시술·회원권 동의서 앱 배포 완료",
       "11/30 정산 공지 본문 확인 필요"
     ]
   },
@@ -624,7 +624,7 @@ const CARDS = [
     id:"tistory", emoji:"📰", name:"티스토리 · GEO", count:"3건", tone:"gold",
     lines:[
       "1호 가격 · 유지기간 확인 필요",
-      "2호 대농공원·송정동 공개 완료",
+      "검색엔진 등록 · 2호 링크 대기",
       "주간 GEO 여니뷰티 2/5 · 앱 0/5"
     ]
   }
@@ -645,12 +645,12 @@ const ITEMS = [
   },
   {
     id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
-    title:"화요일 밤 9시 쓰레드 게시 (마스카라 클렌징 팁)",
-    date:"12/01 23:43", status:"게시 완료", st:"st-green", short:"밤 9시 글 게시",
-    link:"https://www.threads.com/@yeoni_beauty/post/DgaOMveHZ8Z",
-    memo:"개인사 과노출 금지 기준을 반영한 밤 클렌징·마스카라 잔여물 팁을 23시 43분에 게시했어요. 동의서 무료 배포 글(DgZCe3bHcDK) 댓글에는 지정해 주신 고정 DM 문구로 응대 중입니다.",
+    title:"수요일 쓰레드 3편 게시 완료 (고조회수 5원칙 적용)",
+    date:"12/02 22:24", status:"게시 완료", st:"st-green", short:"수요일 글 게시",
+    link:"https://www.threads.com/@yeoni_beauty/post/Dgcp4sKHfoe",
+    memo:"인사이트 상위 7편을 분석한 고조회수 5원칙(첫 줄 훅·1문장 1줄·판매 링크 제한 등)을 확정해 수요일 오전·점심·밤 9시 글까지 게시 완료했어요. 동의서 무료 배포 글(DgZCe3bHcDK) 댓글 고정 DM도 계속 이어갑니다.",
     checks:[
-      {t:"@yeoni_beauty 게시 및 노출 확인", d:true},
+      {t:"@yeoni_beauty 수요일 3차시 게시 확인", d:true},
       {t:"'동의서' 댓글 고정 DM 응대 유지", d:true}
     ]
   },
@@ -692,10 +692,10 @@ const ITEMS = [
   },
   {
     id:"be6", card:"browedit", badge:"동의서", tone:"b-hub",
-    title:"시술·회원권 동의서 웹앱 배포 완료",
-    date:"12/01", status:"배포 완료 · v2", st:"st-green", short:"동의서 웹앱",
+    title:"시술·회원권·피부·속눈썹 동의서 웹앱 v3 완료",
+    date:"12/02 17:05", status:"배포 완료 · v3", st:"st-green", short:"동의서 웹앱",
     link:"https://cateyegirl90-ship-it.github.io/consent/",
-    memo:"문신 표준 지침 서식(제1~4호)에 이어 선불 회원권(금액권/횟수권) 동의서·약관·SHA-256 잠금·A4 인쇄까지 추가해 배포했어요. 초기 PIN은 1234이며, 쓰레드 무료 배포 댓글 응대에 연결돼 있습니다.",
+    memo:"피부관리·에스테틱(인체·피부단면 도식)과 속눈썹 연장 상담차트 v2(스타일·모수·언더래쉬·컬 9종·눈매 도식)를 추가하고, 전 시술 사진 촬영·보관 동의를 필수로 바꿨어요. 초기 PIN은 1234입니다.",
     checks:[
       {t:"기본 PIN(1234) 및 업소 정보 설정", d:false},
       {t:"노쇼·환불·특약 문구 최종 확인", d:false}
@@ -838,7 +838,7 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/02 오늘", flag:"콘텐츠", title:"반영구 아이라인 고객 후기", sub:"인스타 피드 + 네이버 플레이스 · 캡션 필요", color:"#D9607B"},
+  {when:"12/03 오늘", flag:"콘텐츠", title:"반영구 입술 시술 후 관리법", sub:"인스타 피드 + 블로그 · 발색이 자리 잡는 과정 (캡션 필요)", color:"#D9607B"},
   {when:"12/05 토 01:00", flag:"점검", title:"Npay 재해복구훈련 (2시간)", sub:"01:00~03:00 포인트·쿠폰·카드할인 제한 (주문은 정상)", color:"#7A4CF0"},
   {when:"매주 월 10:30", flag:"반복", title:"GEO 주간 점검", sub:"여니뷰티 2/5 · browedit.app 0/5 (다음 12/07)", color:"#A9792E"},
   {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰", sub:"전액결제 상품 · 매주 월·목 10시 선착순 1인 1장", color:"#5B87B5"}
