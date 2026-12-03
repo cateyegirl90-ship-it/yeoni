@@ -422,7 +422,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.03</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.04</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -599,9 +599,9 @@ const CARDS = [
   {
     id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"4건", tone:"pink",
     lines:[
-      "수요일 밤 9시까지 쓰레드 게시",
-      "고조회수 5원칙 쓰레드 반영",
-      "릴스 스튜디오 v1.2 배포"
+      "목요일 오전·17시 쓰레드 게시",
+      "리뷰 4건 캡처·10초 릴스 지시문",
+      "릴스 스튜디오 v2.0 전면 재구축"
     ]
   },
   {
@@ -634,24 +634,24 @@ const ITEMS = [
   /* 쓰레드 · 릴스 */
   {
     id:"reels_v12", card:"threads", badge:"스튜디오", tone:"b-reels",
-    title:"살롱킥 릴스 스튜디오 v1.2 배포 (PC 연동 대기)",
-    date:"12/02 01:54", status:"라이브 · PC 연결 대기", st:"st-blue", short:"릴스 스튜디오 v1.2",
+    title:"살롱킥 릴스 스튜디오 v2.0 전면 재구축 배포",
+    date:"12/03 17:34", status:"라이브 · 6단계 스튜디오", st:"st-green", short:"릴스 스튜디오 v2.0",
     link:"https://cateyegirl90-ship-it.github.io/yeoni/reels-studio/",
-    memo:"제미나이 레퍼런스 3편 분석값(2층 훅 타이틀·템플릿 3종·컷당 1.8초·줌 108%·배속 1.15x)을 반영해 배포했어요. 윈도우 PC 클로드코드에 PC 연결 프롬프트를 붙여 넣어 브릿지만 연결하면 바로 렌더링됩니다.",
+    memo:"다크 캡컷형 6단계(스토리→스타일→대본→핵심 장면→4분할 멀티트랙→게시) 웹앱으로 전면 재구축해 배포했어요. 1080×1920 MP4 브라우저 직접 녹화까지 검증 완료했습니다.",
     checks:[
-      {t:"윈도우 PC 클로드코드 브릿지 연결", d:false},
-      {t:"첫 살롱킥 릴스 9:16 MP4 테스트 렌더", d:false}
+      {t:"6단계 다크 캡컷형 스튜디오 라이브 배포", d:true},
+      {t:"리뷰 4건 캡처 기반 첫 10초 릴스 테스트", d:false}
     ]
   },
   {
     id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
-    title:"수요일 쓰레드 3편 게시 완료 (고조회수 5원칙 적용)",
-    date:"12/02 22:24", status:"게시 완료", st:"st-green", short:"수요일 글 게시",
-    link:"https://www.threads.com/@yeoni_beauty/post/Dgcp4sKHfoe",
-    memo:"인사이트 상위 7편을 분석한 고조회수 5원칙(첫 줄 훅·1문장 1줄·판매 링크 제한 등)을 확정해 수요일 오전·점심·밤 9시 글까지 게시 완료했어요. 동의서 무료 배포 글(DgZCe3bHcDK) 댓글 고정 DM도 계속 이어갑니다.",
+    title:"목요일 쓰레드 게시 & 리뷰 10초 릴스 준비",
+    date:"12/03 23:50", status:"게시 · 시안 전달", st:"st-green", short:"목요일 글 · 리뷰 릴스",
+    link:"https://www.threads.com/@yeoni_beauty/post/DgfAj6hnbtb",
+    memo:"목요일 09시(입술 관리)와 17시(실제 일화 기반 노쇼·예약금 글)를 게시했고, 밤에는 플레이스 리뷰 4건 닉네임 가린 캡처와 클로드용 캡컷 10초 릴스 지시문을 준비했어요.",
     checks:[
-      {t:"@yeoni_beauty 수요일 3차시 게시 확인", d:true},
-      {t:"'동의서' 댓글 고정 DM 응대 유지", d:true}
+      {t:"@yeoni_beauty 목요일 오전·17시 게시 완료", d:true},
+      {t:"플레이스 리뷰 4건 캡처·10초 릴스 지시문 전달", d:true}
     ]
   },
   {
@@ -838,7 +838,8 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/03 오늘", flag:"콘텐츠", title:"반영구 입술 시술 후 관리법", sub:"인스타 피드 + 블로그 · 발색이 자리 잡는 과정 (캡션 필요)", color:"#D9607B"},
+  {when:"12/04 오늘", flag:"콘텐츠", title:"두피타투(SMP) 전후", sub:"인스타 피드 + 플레이스 · 오늘 촬영 필요 (캡션 없음)", color:"#D9607B"},
+  {when:"12/05 토", flag:"콘텐츠", title:"속눈썹연장 시술 과정 릴스", sub:"인스타 릴스 · 내일 촬영 필요 (캡션 없음)", color:"#E2456A"},
   {when:"12/05 토 01:00", flag:"점검", title:"Npay 재해복구훈련 (2시간)", sub:"01:00~03:00 포인트·쿠폰·카드할인 제한 (주문은 정상)", color:"#7A4CF0"},
   {when:"매주 월 10:30", flag:"반복", title:"GEO 주간 점검", sub:"여니뷰티 2/5 · browedit.app 0/5 (다음 12/07)", color:"#A9792E"},
   {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰", sub:"전액결제 상품 · 매주 월·목 10시 선착순 1인 1장", color:"#5B87B5"}
