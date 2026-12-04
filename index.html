@@ -422,7 +422,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.04</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.05</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -433,7 +433,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘 <b>입술 관리법</b> 콘텐츠랑 <b>동의서 웹앱 v3</b>(피부·속눈썹), <b>12/5 Npay 점검</b>이 있어요!</p>
+      <p>오늘 <b>속눈썹연장 시술 과정 릴스</b> 촬영 일정과 <b>어젯밤 9시 쓰레드 확인</b>, <b>구글 시트 작업함</b>이 가동 중이에요!</p>
     </div>
   </section>
 
@@ -441,7 +441,7 @@
     <div class="stat green"><div class="n">4<em>채널</em></div><div class="l">가동</div></div>
     <div class="stat"><div class="n">1<em>건</em></div><div class="l">오늘 콘텐츠</div></div>
     <div class="stat gold"><div class="n">5<em>건</em></div><div class="l">확인 대기</div></div>
-    <div class="stat"><div class="n">4<em>건</em></div><div class="l">다가오는 일정</div></div>
+    <div class="stat"><div class="n">5<em>건</em></div><div class="l">다가오는 일정</div></div>
   </section>
 
   <div class="panels after-summary">
@@ -455,11 +455,11 @@
     <!-- 일정 -->
     <section class="panel" id="panel-schedule" aria-label="일정">
       <div class="blk">
-        <div class="blk-h"><span class="t">날짜가 있는 일정</span><span class="c">4건</span></div>
+        <div class="blk-h"><span class="t">날짜가 있는 일정</span><span class="c">5건</span></div>
         <div id="tlList"></div>
       </div>
       <div class="blk">
-        <div class="blk-h"><span class="t">매일 루틴</span><span class="c">2건</span></div>
+        <div class="blk-h"><span class="t">자동 루틴</span><span class="c">3건</span></div>
         <div id="rtList"></div>
       </div>
       <p class="foot">시간은 모두 한국 시간(Asia/Seoul) 기준이에요<br>일정이 끝나면 다음 주기로 자동으로 넘어가요</p>
@@ -599,24 +599,24 @@ const CARDS = [
   {
     id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"4건", tone:"pink",
     lines:[
-      "목요일 오전·17시 쓰레드 게시",
-      "리뷰 4건 캡처·10초 릴스 지시문",
-      "릴스 스튜디오 v2.0 전면 재구축"
+      "금요일 오전·12:30 쓰레드 게시",
+      "제미나이 요금제 릴스 대본 저장",
+      "오늘 속눈썹연장 시술 릴스 촬영"
     ]
   },
   {
     id:"browedit", emoji:"💎", name:"BrowEdit · 스토어", count:"4건", tone:"blue",
     lines:[
-      "동의서 앱 피부·속눈썹 v2 완료",
-      "12/05 새벽 Npay 재해복구훈련",
-      "11/30 정산 공지 본문 확인 필요"
+      "12/04 스토어 고객문의 공지(로그인)",
+      "얼리버드 폼 마감 완료 · 시트 작업함",
+      "동의서 앱 피부·속눈썹 v3 배포"
     ]
   },
   {
     id:"place", emoji:"🏪", name:"플레이스 · 카카오", count:"4건", tone:"green",
     lines:[
-      "리뷰 6건 답글 · 230건 ★4.91",
-      "업종 두피문신 · 메뉴 가격 대기",
+      "사업자 비즈월렛 연결 완료",
+      "매일 10시 지원금 입금 자동 확인",
       "예약 50% 쿠폰 12/23까지"
     ]
   },
@@ -645,13 +645,13 @@ const ITEMS = [
   },
   {
     id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
-    title:"목요일 쓰레드 게시 & 리뷰 10초 릴스 준비",
-    date:"12/03 23:50", status:"게시 · 시안 전달", st:"st-green", short:"목요일 글 · 리뷰 릴스",
-    link:"https://www.threads.com/@yeoni_beauty/post/DgfAj6hnbtb",
-    memo:"목요일 09시(입술 관리)와 17시(실제 일화 기반 노쇼·예약금 글)를 게시했고, 밤에는 플레이스 리뷰 4건 닉네임 가린 캡처와 클로드용 캡컷 10초 릴스 지시문을 준비했어요.",
+    title:"금요일 쓰레드 게시 & 제미나이 릴스 대본",
+    date:"12/05 07:13", status:"게시 · 대본 저장", st:"st-green", short:"금요일 글 · 릴스 대본",
+    link:"https://www.threads.com/@yeoni_beauty/post/DggzckwHeO5",
+    memo:"금요일 09시(두피 SMP 관리)·12:30(AI 제한·올리브영/컬리) 글을 게시했고, 제미나이 학생 요금제 릴스 자막 대본을 노션에 저장했어요. 21시 차시는 확인 대기 중이에요.",
     checks:[
-      {t:"@yeoni_beauty 목요일 오전·17시 게시 완료", d:true},
-      {t:"플레이스 리뷰 4건 캡처·10초 릴스 지시문 전달", d:true}
+      {t:"@yeoni_beauty 금요일 오전·12:30 게시 완료", d:true},
+      {t:"제미나이 요금제 릴스 자막 대본 노션 저장", d:true}
     ]
   },
   {
@@ -681,13 +681,13 @@ const ITEMS = [
   /* BrowEdit · 스토어 */
   {
     id:"be5", card:"browedit", badge:"공지", tone:"b-store",
-    title:"스마트스토어 12/5 Npay 점검 & 11/30 정산 공지",
-    date:"12/01", status:"로그인 확인 필요", st:"st-amber", short:"스토어 공지 2건", pending:true,
-    link:"https://sell.smartstore.naver.com/#/center-notice/detail/200001801",
-    memo:"12/05(토) 01:00~03:00 Npay 재해복구훈련으로 포인트 조회/사용·카드사 할인·쿠폰 적용이 제한됩니다(주문 수집은 정상). 11/30 일별 정산내역 반품안심케어 공지(200001794) 본문은 커머스ID 로그인 시 확인이 필요해요.",
+    title:"스마트스토어 12/4 고객문의 공지 & 11/30 정산 공지",
+    date:"12/04", status:"로그인 확인 필요", st:"st-amber", short:"스토어 공지 2건", pending:true,
+    link:"https://sell.smartstore.naver.com/#/center-notice/detail/200001815",
+    memo:"12/04 '고객문의 관리 이력 조회 기간 변경 안내' 공지가 올라왔어요(본문은 커머스ID 로그인 필요). 12/05 새벽 Npay 재해복구훈련은 완료됐고, 11/30 정산 공지(200001794) 확인이 남아 있어요.",
     checks:[
-      {t:"커머스ID 로그인 후 11/30 정산 공지 본문 확인", d:false},
-      {t:"12/05 새벽 Npay 점검 시간 참고", d:true}
+      {t:"커머스ID 로그인 후 12/4·11/30 공지 본문 확인", d:false},
+      {t:"8월 얼리버드 구글 폼 응답 마감 완료", d:true}
     ]
   },
   {
@@ -729,14 +729,13 @@ const ITEMS = [
   /* 플레이스 · 카카오 */
   {
     id:"st1", card:"place", badge:"카카오", tone:"b-kakao",
-    title:"카카오 비즈월렛 창업지원금",
-    date:"매일 10:00", status:"입금 대기", st:"st-amber", short:"창업지원금 입금", pending:true,
+    title:"카카오 사업자 비즈월렛 연결 & 지원금 대기",
+    date:"매일 10:00", status:"연결 완료 · 입금 대기", st:"st-amber", short:"사업자 비즈월렛", pending:true,
     link:"https://business.kakao.com",
-    memo:"충북 청년 창업응원금 입금을 기다리는 중. 잔액은 이 화면에 적지 않고 상태만 확인합니다. 입금되면 수험생 이벤트 + 예약N예약 50% 쿠폰 안내 메시지를 친구 161명에게 보냅니다.",
+    memo:"비즈월렛 미생성 반려 사유를 해결해 사업자 비즈월렛(여니뷰티)을 새로 개설·연결했어요. 매일 10시 무상캐시 입금 여부를 자동 확인하며, 입금되면 친구 161명 안내 메시지를 보냅니다.",
     checks:[
-      {t:"매일 10:00 입금 확인", d:false},
-      {t:"입금 시 친구 161명 메시지 발송", d:false},
-      {t:"발송 문구 최종 검수", d:false}
+      {t:"사업자 비즈월렛 개설 및 채널 연결", d:true},
+      {t:"매일 10:00 입금 확인 후 161명 발송", d:false}
     ]
   },
   {
@@ -838,15 +837,16 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/04 오늘", flag:"콘텐츠", title:"두피타투(SMP) 전후", sub:"인스타 피드 + 플레이스 · 오늘 촬영 필요 (캡션 없음)", color:"#D9607B"},
-  {when:"12/05 토", flag:"콘텐츠", title:"속눈썹연장 시술 과정 릴스", sub:"인스타 릴스 · 내일 촬영 필요 (캡션 없음)", color:"#E2456A"},
-  {when:"12/05 토 01:00", flag:"점검", title:"Npay 재해복구훈련 (2시간)", sub:"01:00~03:00 포인트·쿠폰·카드할인 제한 (주문은 정상)", color:"#7A4CF0"},
+  {when:"12/05 오늘", flag:"콘텐츠", title:"속눈썹연장 시술 과정 릴스", sub:"인스타 릴스 · 오늘 촬영 필요 (손·눈매 클로즈업, 캡션 없음)", color:"#E2456A"},
+  {when:"12/07 월", flag:"콘텐츠", title:"속눈썹펌 홈케어 팁 5가지", sub:"인스타 피드 + 네이버 블로그 · 텍스트 카드 3~4장", color:"#5B87B5"},
   {when:"매주 월 10:30", flag:"반복", title:"GEO 주간 점검", sub:"여니뷰티 2/5 · browedit.app 0/5 (다음 12/07)", color:"#A9792E"},
-  {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰", sub:"전액결제 상품 · 매주 월·목 10시 선착순 1인 1장", color:"#5B87B5"}
+  {when:"12/10 목", flag:"광고", title:"플레이스 검색광고 place+ 라벨", sub:"미용실·네일샵 업종 place+·connect+ 혜택 노출 적용", color:"#7A4CF0"},
+  {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰", sub:"전액결제 상품 · 매주 월·목 10시 선착순 1인 1장", color:"#2E8A5B"}
 ];
 const ROUTINE = [
   {when:"07:13", title:"아침 브리핑", sub:"일정 · 날씨 · 플레이스/스토어 공지 확인", color:"#7FA8C9"},
-  {when:"10:00", title:"지원금 입금 확인", sub:"입금되면 친구 161명 메시지 발송", color:"#2E8A5B"}
+  {when:"10:00", title:"지원금 입금 확인", sub:"사업자 비즈월렛 확인 → 입금 시 161명 발송", color:"#2E8A5B"},
+  {when:"5분마다", title:"구글 시트 작업함", sub:"Tasks 시트 pending 행 자동 처리", color:"#D9607B"}
 ];
 
 const TONE = {
