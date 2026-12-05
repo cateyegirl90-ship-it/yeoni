@@ -385,7 +385,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">12월 1일 화요일</div>
+    <div class="lock-date" id="lockDate">12월 6일 일요일</div>
   </div>
 
   <div class="lock-mid">
@@ -422,7 +422,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.05</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.06</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -433,7 +433,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘 <b>속눈썹연장 시술 과정 릴스</b> 촬영 일정과 <b>어젯밤 9시 쓰레드 확인</b>, <b>구글 시트 작업함</b>이 가동 중이에요!</p>
+      <p>오늘은 <b>주간 루틴 5건</b>과 <b>토요일 쓰레드 3건 확인</b>, <b>내일(12/07) 속눈썹펌 콘텐츠·주간 GEO 점검</b>이 기다리고 있어요!</p>
     </div>
   </section>
 
@@ -599,9 +599,9 @@ const CARDS = [
   {
     id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"4건", tone:"pink",
     lines:[
-      "금요일 오전·12:30 쓰레드 게시",
-      "제미나이 요금제 릴스 대본 저장",
-      "오늘 속눈썹연장 시술 릴스 촬영"
+      "토요일 오전·전날 밤 쓰레드 2건 게시",
+      "토요일 12:30·17시·21시 초안 확인 대기",
+      "DM AI 실사용 실험실 노션 신설"
     ]
   },
   {
@@ -645,13 +645,13 @@ const ITEMS = [
   },
   {
     id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
-    title:"금요일 쓰레드 게시 & 제미나이 릴스 대본",
-    date:"12/05 07:13", status:"게시 · 대본 저장", st:"st-green", short:"금요일 글 · 릴스 대본",
-    link:"https://www.threads.com/@yeoni_beauty/post/DggzckwHeO5",
-    memo:"금요일 09시(두피 SMP 관리)·12:30(AI 제한·올리브영/컬리) 글을 게시했고, 제미나이 학생 요금제 릴스 자막 대본을 노션에 저장했어요. 21시 차시는 확인 대기 중이에요.",
+    title:"토요일 쓰레드 2건 게시 & 3건 확인 대기",
+    date:"12/06 07:13", status:"2건 게시 · 3건 대기", st:"st-amber", short:"쓰레드 2건 · 3건 대기",
+    link:"https://www.threads.com/@yeoni_beauty/post/DgjGIU0HTUe",
+    memo:"토요일 오전 9시('속눈썹 연장 보충 주기')와 금요일 밤 21시('시술 중 전화 대처') 글 2건을 게시했어요. 토요일 12:30·17시·21시 초안 3건과 답글 후보는 확인 대기 중입니다.",
     checks:[
-      {t:"@yeoni_beauty 금요일 오전·12:30 게시 완료", d:true},
-      {t:"제미나이 요금제 릴스 자막 대본 노션 저장", d:true}
+      {t:"@yeoni_beauty 12/05 오전·전날 밤 2건 게시 완료", d:true},
+      {t:"12/05 12:30·17시·21시 초안 확인", d:false}
     ]
   },
   {
@@ -837,7 +837,7 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/05 오늘", flag:"콘텐츠", title:"속눈썹연장 시술 과정 릴스", sub:"인스타 릴스 · 오늘 촬영 필요 (손·눈매 클로즈업, 캡션 없음)", color:"#E2456A"},
+  {when:"12/06 오늘", flag:"루틴", title:"주간 루틴 5건 점검", sub:"다음 주 콘텐츠·플레이스 소식·카카오 메시지·리뷰 답글·리터치 안내", color:"#E2456A"},
   {when:"12/07 월", flag:"콘텐츠", title:"속눈썹펌 홈케어 팁 5가지", sub:"인스타 피드 + 네이버 블로그 · 텍스트 카드 3~4장", color:"#5B87B5"},
   {when:"매주 월 10:30", flag:"반복", title:"GEO 주간 점검", sub:"여니뷰티 2/5 · browedit.app 0/5 (다음 12/07)", color:"#A9792E"},
   {when:"12/10 목", flag:"광고", title:"플레이스 검색광고 place+ 라벨", sub:"미용실·네일샵 업종 place+·connect+ 혜택 노출 적용", color:"#7A4CF0"},
