@@ -304,18 +304,19 @@
   }
   .tabbar .inner{
     pointer-events:auto;width:100%;max-width:406px;padding:6px;
-    display:grid;grid-template-columns:repeat(3,1fr);gap:2px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
     background:#fff;border-radius:21px;
     box-shadow:0 -2px 10px -8px rgba(74,58,42,.5), 0 6px 22px -14px rgba(74,58,42,.55);
   }
   .tab{
     display:flex;flex-direction:column;align-items:center;gap:2px;
     padding:7px 0 6px;border-radius:15px;
-    font-size:10.5px;font-weight:800;letter-spacing:-.03em;color:#9C9388;
+    font-size:10px;font-weight:800;letter-spacing:-.035em;color:#9C9388;
     transition:background .18s,color .18s;
   }
   .tab .ic{font-size:15px;line-height:1.15}
   .tab.on{background:#EDF1F6;color:#6D7F94}
+  .tab[data-tab="sources"].on{background:#EFEAF4;color:#6A5573}
   .tab:active{transform:scale(.98)}
 
   /* 상세 시트 */
@@ -358,6 +359,122 @@
   .s-item .ck-row + .ck-row{border-top:1px dashed #F3EEE6}
   .s-item .ck-row .t{font-size:11px}
   .s-foot{margin-top:14px;text-align:center;font-size:10px;color:#B8AFA3;font-weight:500}
+
+  /* ══ 소재함 ═════════════════════════════════════════ */
+  .src-strip{
+    display:flex;align-items:center;gap:9px;width:100%;margin:0 0 11px;
+    padding:12px 13px;border-radius:17px;text-align:left;
+    background:linear-gradient(180deg,#FBF8FC 0%,#F2EBF6 100%);
+    box-shadow:var(--shadow-soft);
+    transition:transform .16s;
+  }
+  .src-strip:active{transform:scale(.985)}
+  .src-strip .ss-em{
+    flex:none;width:28px;height:28px;border-radius:10px;
+    display:grid;place-items:center;font-size:14px;line-height:1;
+    background:#fff;box-shadow:0 2px 8px -6px rgba(90,60,110,.6);
+  }
+  .src-strip .ss-b{flex:1;min-width:0}
+  .src-strip .ss-t{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.04em;color:#3B2F40}
+  .src-strip .ss-t em{font-style:normal;color:#6A5573}
+  .src-strip .ss-s{display:block;margin-top:2px;font-size:9.5px;font-weight:600;color:#9A8AA2;letter-spacing:-.01em}
+  .src-strip .ss-go{flex:none;display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#6A5573;letter-spacing:-.03em}
+
+  .src-lead{
+    display:flex;align-items:flex-start;gap:9px;
+    margin:0 0 11px;padding:12px 13px;border-radius:17px;
+    background:linear-gradient(180deg,#FBF8FC 0%,#F3ECF7 100%);
+    box-shadow:var(--shadow-soft);
+  }
+  .src-lead .n{
+    flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+    font-size:13px;line-height:1;background:#fff;box-shadow:0 2px 6px -4px rgba(90,60,110,.5);
+  }
+  .src-lead p{font-size:10.5px;font-weight:600;line-height:1.56;letter-spacing:-.02em;color:#7A6A82;word-break:keep-all}
+  .src-lead p b{font-weight:800;color:#54415C}
+
+  .filters{
+    display:flex;gap:6px;margin:0 0 12px;padding:2px 1px 3px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .filters::-webkit-scrollbar{display:none}
+  .fchip{
+    flex:none;display:inline-block;white-space:nowrap;
+    height:31px;line-height:31px;padding:0 11px;border-radius:10px;
+    background:#fff;box-shadow:var(--shadow-soft);
+    font-size:11px;font-weight:800;letter-spacing:-.03em;color:#9C9388;
+    transition:background .16s,color .16s,box-shadow .16s;
+  }
+  .fchip em{font-style:normal;font-size:9.5px;font-weight:800;color:#BFB6AC;letter-spacing:0;margin-left:3px}
+  .fchip.on{background:#EFEAF4;color:#6A5573;box-shadow:inset 0 0 0 1px rgba(138,110,160,.16)}
+  .fchip.on em{color:#A28FB0}
+  .fchip:active{transform:scale(.97)}
+
+  .scard{background:#fff;border-radius:19px;padding:13px 13px 12px;box-shadow:var(--shadow)}
+  .scard + .scard{margin-top:11px}
+  .sc-top{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .chip{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:6px;letter-spacing:-.01em;white-space:nowrap}
+  .chip.sk{background:#EFEBFB;color:#5F4DB8}
+  .chip.yb{background:#FDE9EE;color:#B4557E}
+  .chip.be{background:#EAF1FE;color:#2563EB}
+  .chip.ty{background:#F5F2EC;color:#837A6E}
+  .sbadge{margin-left:auto;flex:none;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:6px;letter-spacing:-.01em}
+  .sb-in{background:#FFF6E6;color:#B4690E}
+  .sb-pick{background:#FDE9EE;color:#B4557E}
+  .sb-making{background:#EEEDFE;color:#4F46E5}
+  .sb-drop{background:#F2F3F5;color:#8A93A0}
+  .sc-title{margin-top:9px;font-size:13.5px;font-weight:800;line-height:1.4;letter-spacing:-.045em;color:#241F1C;word-break:keep-all}
+  .sc-sum{margin-top:6px;font-size:11px;font-weight:500;line-height:1.62;color:#7A7268;letter-spacing:-.02em;word-break:keep-all}
+  .sc-pts{margin-top:9px;display:grid;gap:4px}
+  .sc-pts span{position:relative;padding-left:9px;font-size:10.5px;font-weight:600;line-height:1.46;color:#5C554E;letter-spacing:-.02em;word-break:keep-all}
+  .sc-pts span:before{content:"";position:absolute;left:0;top:6px;width:3px;height:3px;border-radius:50%;background:#C7BCC4}
+  .sc-note{margin-top:9px;padding:8px 9px;background:#FBFAF7;border-radius:9px;font-size:9.5px;line-height:1.58;color:#918879;font-weight:500;letter-spacing:-.01em}
+  .sc-src{display:flex;align-items:center;gap:5px;margin-top:10px;font-size:9.5px;font-weight:600;color:#A79D91;letter-spacing:-.01em;min-width:0}
+  .sc-src a{color:#8C7AA8;font-weight:700;text-decoration:underline;text-underline-offset:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc-date{margin-left:auto;flex:none;color:#C0B7AB}
+  .sc-acts{display:flex;gap:6px;margin-top:11px}
+  .sc-btn{
+    flex:1;min-width:0;height:34px;border-radius:11px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;letter-spacing:-.03em;
+    transition:transform .16s,filter .16s,background .16s;
+  }
+  .sc-btn:active{transform:scale(.97)}
+  .sc-btn.pick{background:#B4557E;color:#fff;box-shadow:0 6px 14px -10px rgba(180,85,126,.95)}
+  .sc-btn.drop{background:#F4F1EB;color:#8C8276}
+  .sc-btn.ghost{background:#fff;color:#8C7AA8;box-shadow:inset 0 0 0 1px #E6DEEF}
+
+  .sc-draft{margin-top:11px;padding:11px 11px 10px;background:#FBFAF7;border-radius:14px;box-shadow:inset 0 0 0 1px #F1ECE4}
+  .sc-draft-h{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:-.01em;color:#8C8276}
+  .sc-draft-h b{margin-left:auto;font-size:9px;font-weight:800;color:#B4ABA0;letter-spacing:0}
+  .dr{display:flex;gap:8px;padding:8px 0}
+  .dr + .dr{border-top:1px dashed #EDE6DB}
+  .dr-n{flex:none;width:17px;height:17px;border-radius:6px;margin-top:1px;display:grid;place-items:center;background:#EFE9F3;color:#6A5573;font-size:9px;font-weight:800}
+  .dr-b{min-width:0}
+  .dr-role{display:block;font-size:8.5px;font-weight:800;color:#A28FB0;letter-spacing:.02em}
+  .dr-head{display:block;margin-top:2px;font-size:11px;font-weight:800;line-height:1.4;letter-spacing:-.03em;color:#2B2422;word-break:keep-all}
+  .dr-body{display:block;margin-top:3px;font-size:10px;font-weight:500;line-height:1.62;color:#7A7268;letter-spacing:-.02em;word-break:keep-all}
+  .dr-thread{margin-top:8px;padding:9px 10px;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px #F1ECE4}
+  .dr-thread .dt-h{font-size:8.5px;font-weight:800;color:#A28FB0;letter-spacing:.02em}
+  .dr-thread pre{margin-top:5px;font:inherit;font-size:10px;font-weight:500;line-height:1.64;color:#5C554E;white-space:pre-wrap;word-break:keep-all;letter-spacing:-.02em}
+  .dr-copy{
+    margin-top:9px;width:100%;height:34px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    background:#fff;box-shadow:inset 0 0 0 1px #E6DEEF;
+    font-size:10.5px;font-weight:800;color:#6A5573;letter-spacing:-.03em;
+  }
+  .dr-copy:active{background:#F6F1FA}
+  .dr-tip{margin-top:7px;text-align:center;font-size:9px;font-weight:500;color:#B4ABA0;letter-spacing:-.01em}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));z-index:90;
+    transform:translate(-50%,8px);opacity:0;pointer-events:none;
+    padding:9px 15px;border-radius:999px;background:#2B2422;color:#fff;
+    font-size:11px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 10px 24px -14px rgba(0,0,0,.7);
+    transition:opacity .2s,transform .2s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
 
   @media (max-width:359px){
     .tb-title{font-size:15px}
@@ -448,8 +565,29 @@
 
     <!-- 홈 -->
     <section class="panel on" id="panel-home" aria-label="홈">
+      <button class="src-strip" type="button" id="srcStrip" aria-label="소재함 열기">
+        <span class="ss-em" aria-hidden="true">🗂</span>
+        <span class="ss-b">
+          <span class="ss-t">오늘의 소재 <em id="stripN">5</em>개</span>
+          <span class="ss-s" id="stripS">채택 0 · 제작중 0 · 버림 0</span>
+        </span>
+        <span class="ss-go">소재함 열기
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </span>
+      </button>
       <div class="grid" id="grid"></div>
       <p class="foot"><b>홈 화면에 추가</b>하면 앱처럼 열려요<br>사업 운영 요약판 · 개인 일정과 금액은 담지 않았어요<br>메모와 체크는 이 기기에만 저장돼요</p>
+    </section>
+
+    <!-- 소재함 -->
+    <section class="panel" id="panel-sources" aria-label="소재함">
+      <div class="src-lead">
+        <span class="n" aria-hidden="true">🗂</span>
+        <p><b>AI가 모은 소재는 여기 쌓여요.</b><br>채택·버리기만 누르면 장별 초안까지 바로 나와요.</p>
+      </div>
+      <div class="filters" id="srcFilters" role="group" aria-label="소재 상태 필터"></div>
+      <div id="srcList"></div>
+      <p class="foot">소재 상태는 이 기기 브라우저에 저장돼요<br>초안 복사용 지시문은 피클·클로드에 그대로 붙여 넣으면 돼요</p>
     </section>
 
     <!-- 일정 -->
@@ -485,6 +623,7 @@
   <nav class="tabbar" aria-label="탭">
     <div class="inner">
       <button class="tab on" type="button" data-tab="home" aria-selected="true"><span class="ic">🏠</span>홈</button>
+      <button class="tab" type="button" data-tab="sources" aria-selected="false"><span class="ic">🗂</span>소재함</button>
       <button class="tab" type="button" data-tab="schedule" aria-selected="false"><span class="ic">📅</span>일정</button>
       <button class="tab" type="button" data-tab="check" aria-selected="false"><span class="ic">✅</span>체크</button>
     </div>
@@ -508,6 +647,8 @@
     <p class="s-foot">체크는 이 기기에 저장돼요</p>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ── 잠금 ─────────────────────────────────────────────── */
@@ -1056,6 +1197,328 @@ function closeSheet(){
   sheetCard = null;
 }
 
+/* ── 소재함 ─────────────────────────────────────────── */
+const SRC_KEY = "yeoni.hub.sources.v1";
+const SRC_STATUS = {
+  in:{ label:"소재함", cls:"sb-in" },
+  pick:{ label:"채택", cls:"sb-pick" },
+  making:{ label:"제작중", cls:"sb-making" },
+  drop:{ label:"버림", cls:"sb-drop" }
+};
+const SRC_FILTERS = [["all","전체"],["in","소재함"],["pick","채택"],["making","제작중"],["drop","버림"]];
+const COPY_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.6"/><path d="M15.5 6.2V6a2.6 2.6 0 0 0-2.6-2.6H6.2A2.6 2.6 0 0 0 3.6 6v6.7a2.6 2.6 0 0 0 2.6 2.6H6.5"/></svg>';
+
+const SOURCES = [
+  {
+    id:"s_ai_label",
+    brand:"살롱킥", bc:"sk", type:"카드뉴스", date:"12/04",
+    title:"AI 배경에 'AI 표시' 안 하면 추천에서 빠져요",
+    summary:"메타가 12/2(현지) 실제 사진·영상·음성으로 오인될 수 있는 AI 생성물에 라벨을 의무화했어요. 표시가 없으면 팔로워가 아닌 사람에게 추천되지 않고, 반복되면 프로필까지 추천에서 빠져요.",
+    points:[
+      "12/3부터 인스타·페북 적용 (메타는 12/2 현지 발표)",
+      "표시 없으면 새 이용자 추천·탐색 제외, 게시물은 삭제되지 않음",
+      "반복 위반 시 계정·프로필 전체가 추천 제외",
+      "AI 라벨 자체는 도달에 불이익 없음",
+      "만화·디지털아트, 밝기·색감 보정은 대상 아님"
+    ],
+    note:"지역 제한 문구가 없어 국내 계정에도 같은 기준. 스레드 적용 여부는 발표에 없음. 국내 AI 기본법상 표시 의무는 AI 사업자 대상이라, 개인 크리에이터는 플랫폼 정책을 따르는 것.",
+    src:{ label:"IT조선 2026.12.03", url:"https://it.chosun.com/news/articleView.html?idxno=3000000002499" },
+    scenes:[
+      { n:1, role:"커버", head:"AI로 만든 배경, 라벨 없으면 추천에서 빠져요", body:"12/3부터 달라진 인스타 기준\n1인샵은 이 3개만 보면 돼요" },
+      { n:2, role:"무엇이 바뀌었나", head:"실제 사진처럼 보이면 'AI 표시'가 필요해요", body:"실제 촬영물로 오인될 수 있는 AI 이미지·영상·음성이 대상\n표시가 없으면 팔로워가 아닌 사람에게 추천되지 않아요\n게시물이 지워지는 건 아니고 기존 팔로워에겐 계속 보여요" },
+      { n:3, role:"어디까지 해당되나", head:"AI 배경만 써도 대상이에요", body:"AI로 만든 가상 인물이 나오면 계정 단위로도 표시해야 해요\n만화·애니·디지털아트처럼 티가 나는 건 제외\n밝기·색감 보정 정도는 제외\n스레드 적용 여부는 아직 발표에 없어요" },
+      { n:4, role:"1인샵 체크 3", head:"오늘 올릴 릴스부터 이렇게", body:"① AI 배경·가상 인물 넣었으면 'AI 표시' 켜기\n② 라벨은 도달에 손해가 없어요. 숨기는 게 손해예요\n③ 계속 안 달면 프로필 전체가 추천에서 빠져요" },
+      { n:5, role:"CTA", head:"다음 릴스 올리기 전에 한 번만 확인하세요", body:"저장해 두면 편해요\n살롱킥 팔로우하면 1인샵 AI 실무 팁을 계속 올려요" }
+    ]
+  },
+  {
+    id:"s_lash_fill",
+    brand:"여니뷰티", bc:"yb", type:"카드뉴스", date:"12/05",
+    title:"속눈썹 연장 보충, 2~3주가 골든타임인 이유",
+    summary:"보충은 2~3주에 오는 게 제일 깔끔해요. 4주가 넘으면 남은 모에 무게가 쏠려 꺾이고 들뜨기 시작해요. 그래서 보충할 때 전체를 새로 붙이지 않고 빈 곳만 채워요.",
+    points:[
+      "보충 권장 2~3주 · 4주 넘으면 무게 쏠림·꺾임",
+      "보충은 빈 곳만 채워서 전체 시술보다 가볍게 (전체 1시간 · 볼륨연장 1시간 10분)",
+      "첫 시술 때 다음 보충 날짜를 같이 잡기",
+      "반영구 리터치는 첫 시술 3주 후~3개월 이내 (매장 기준)"
+    ],
+    note:"12/05 쓰레드에 이미 올린 현장 팁을 카드뉴스로 묶는 용도. 시술 후 홈케어 문구는 샵 안내와 맞는지 확인한 뒤 넣기.",
+    src:{ label:"@yeoni_beauty 쓰레드 2026.12.05", url:"https://www.threads.com/@yeoni_beauty/post/DgjF8qwHQ-2" },
+    scenes:[
+      { n:1, role:"커버", head:"속눈썹 연장, 오래 버티는 게 좋은 건 아니야", body:"2~3주가 골든타임인 이유\n9년차 속눈썹 원장의 기준" },
+      { n:2, role:"왜 2~3주", head:"모가 자라면 무게가 앞으로 쏠려", body:"붙인 모는 자연 모보다 빨리 자라\n4주가 넘으면 남은 모에 무게가 쏠려\n그때부터 꺾이고 들뜨기 시작해" },
+      { n:3, role:"보충은 빈 곳만", head:"전체를 새로 안 붙여도 되는 이유", body:"2~3주면 남아 있는 모가 더 많아\n빠진 자리만 채우면 결이 그대로 유지돼\n그래서 보충은 전체 시술보다 가볍게 끝나" },
+      { n:4, role:"안내 팁", head:"손님한테는 이렇게 말해", body:"첫 시술 때 다음 보충 날짜를 같이 잡아 둬\n4주 넘겨서 오면 새로 붙이는 게 나을 수 있다고 솔직하게\n보충 주기를 미리 잡으면 노쇼도 줄어" },
+      { n:5, role:"CTA", head:"청주 흥덕구 여니뷰티 · 네이버 예약으로", body:"보충 주기 헷갈리면 댓글 남겨 줘\n저장해 두고 예약 전에 꺼내 보기" }
+    ]
+  },
+  {
+    id:"s_routine",
+    brand:"살롱킥", bc:"sk", type:"카드뉴스", date:"12/06",
+    title:"1인샵 콘텐츠, 고르고 다듬기만 하는 3단계 루틴",
+    summary:"AI가 소재를 모아 두면 사람은 채택·버리기만 눌러요. 채택한 소재는 커버·본문·CTA 장별 초안이 되고, 마지막엔 1080×1350 피그마 프레임까지 깔려요.",
+    points:[
+      "1단계 소재함 — 요약·수치·출처까지 쌓아 두고 채택/버리기만",
+      "2단계 장별 초안 — 1장 커버 → 2~4장 본문 → 마지막 CTA",
+      "3단계 피그마 — 1080×1350 프레임에 칩·헤드라인 자리까지",
+      "사람이 하는 일은 고르고 다듬기 둘뿐"
+    ],
+    note:"@ai.zip.byhegle 헤글매거진 3단계 루틴을 2026.12.06 정리한 것. 카드뉴스 4:5(1080×1350) 기준.",
+    src:{ label:"@ai.zip.byhegle 헤글매거진", url:"https://www.instagram.com/ai.zip.byhegle/" },
+    scenes:[
+      { n:1, role:"커버", head:"콘텐츠 만드는 시간, 이렇게 줄였어요", body:"AI는 조수, 원장님은 고르고 다듬기만" },
+      { n:2, role:"1단계 · 소재함", head:"쌓아 두고, 채택 아니면 버리기", body:"AI가 요약·수치·출처까지 모아 둬\n원장님은 3초 안에 고르기만\n버린 소재는 다시 안 올라와" },
+      { n:3, role:"2단계 · 장별 초안", head:"채택하면 장별 초안이 바로 나와", body:"1장 커버 → 2~4장 본문 → 마지막 CTA\n마음에 안 드는 장만 다시 시키면 돼\n처음부터 쓰지 않아" },
+      { n:4, role:"3단계 · 피그마", head:"1080×1350 프레임에 자리까지 잡혀요", body:"칩·헤드라인·본문 박스 위치가 미리 깔려\n사진만 채우면 카드뉴스 완성\n4:5라 인스타 피드에 딱 맞아" },
+      { n:5, role:"CTA", head:"이 루틴 그대로 써 보고 싶으면 저장", body:"살롱킥 팔로우하면 1인샵 AI 실무 팁 계속 올려요\n다음 콘텐츠 만들 때 꺼내 보기" }
+    ]
+  },
+  {
+    id:"s_brow_consult",
+    brand:"BrowEdit", bc:"be", type:"카드뉴스", date:"12/06",
+    title:"짝눈·직모·비대칭 상담, 1분이면 끝나는 이유",
+    summary:"말로만 설명하면 손님은 다른 그림을 그려요. BrowEdit은 고객 사진 위에 눈썹 위치·형태·색을 얹어 전후로 비교하는 상담 도구예요. 데모 모드는 로그인·사진 업로드 없이 샘플로 먼저 볼 수 있어요.",
+    points:[
+      "browedit.app 데모 모드 — 로그인·업로드 없이 체험",
+      "눈썹 위치 자동 감지 + 수동 보정",
+      "여성·남성 프리셋, 전후 비교, 디자인 후보 저장",
+      "스토어 이용권 3종 — 1개월 · 12개월 · 12개월 한정구성"
+    ],
+    note:"상담용 예시 도구라 시술 결과·매출 보장 표현은 쓰지 않기. 현직 반영구 원장님 무료 체험단(11/27 기준 선착순 5명)은 게시 전에 모집 중인지 확인.",
+    src:{ label:"browedit.app", url:"https://browedit.app" },
+    scenes:[
+      { n:1, role:"커버", head:"짝눈 상담, 말로만 하면 또 클레임이에요", body:"고객 사진 위에 그려서 보여 주는 1분 상담" },
+      { n:2, role:"문제", head:"왼쪽은 처지고 오른쪽은 직모, 말로는 안 통해요", body:"비대칭·직모·짝눈은 말로 설명하기 어려워\n손님은 머릿속에서 다른 그림을 그려\n그래서 시술 후에 '이게 아니었는데'가 나와" },
+      { n:3, role:"해결", head:"사진 위에 얹어서 전후로 비교해요", body:"고객 사진을 올리면 눈썹 위치를 잡아 줘\n위치·형태·색을 슬라이더로 조정\n전후 비교로 그 자리에서 합의" },
+      { n:4, role:"상담 후", head:"합의한 디자인은 저장해 두면 끝", body:"디자인 후보를 저장해 두고 시술할 때 다시 봐\n상담용 예시 도구라 결과를 보장하진 않아\n손님과 원장님이 같은 그림을 보는 게 핵심" },
+      { n:5, role:"CTA", head:"browedit.app에서 데모 모드로 30초만 써 보세요", body:"로그인 없이 샘플 사진으로 체험\n이용권은 네이버 '여니뷰티 스토어'에서" }
+    ]
+  },
+  {
+    id:"s_gemini",
+    brand:"살롱킥", bc:"sk", type:"릴스", date:"12/04",
+    title:"제미나이 학생 요금제, 12/31 전에 확인할 것",
+    summary:"구글 AI 프로가 학생 인증하면 월 29,000원 → 7,300원(74% 할인), 저장공간 5TB에 최대 4년이에요. 학교 계정으로는 안 되고 개인 Gmail + SheerID 인증 + 결제수단이 필요해요. 신청은 12/31까지예요.",
+    points:[
+      "Google AI Pro 월 7,300원 (정가 29,000원 · 74% 할인) · 5TB · 최대 4년",
+      "Google AI Plus는 1년 무료 (400GB · 월 11,000원 상당)",
+      "개인 Gmail만 · SheerID 학생 인증 · 결제수단 등록",
+      "신청 마감 2026.12.31 · 매년 재인증",
+      "막히는 3가지 — 학교 계정 로그인 · 가족 그룹 가입 · 생년월일 불일치"
+    ],
+    note:"가족 그룹에 묶여 있으면 학생 혜택 대상에서 빠져요(공유 요금제 먼저 해지). 재학 중인 사이버대도 SheerID 인증이 되는 경우가 있어 재학증명서로 시도 가능. 가짜 인증·계정 공유는 약관 위반이라 콘텐츠에서 권하지 않기.",
+    src:{ label:"Google 블로그 2026.08.20 · Google One 고객센터", url:"https://blog.google/intl/ko-kr/company-news/inside-google/student-offer-google-ai-kr/" },
+    scenes:[
+      { n:1, role:"훅", head:"제미나이, 아직 29,000원 내고 있어요?", body:"학생이면 월 7,300원이에요" },
+      { n:2, role:"혜택", head:"정가 29,000원 → 7,300원, 74% 할인", body:"저장공간 5TB에 최대 4년\n매년 재인증하면 계속 써요" },
+      { n:3, role:"신청", head:"신청은 12/31까지예요", body:"개인 Gmail로 one.google.com/ai-student 접속\nSheerID로 학생 인증 → 결제수단 등록\n학교에서 준 계정으로는 안 돼요" },
+      { n:4, role:"막히는 3가지", head:"학생 인증에서 막히는 건 딱 세 가지", body:"학교 계정으로 로그인했거나\n가족 그룹에 묶여 있거나\n생년월일·국가가 구글 계정과 달라서" },
+      { n:5, role:"CTA", head:"대학생이 아니면 AI 플러스가 현실적이에요", body:"월 11,000원에 400GB\n자세한 순서는 저장해 두고 천천히 따라 하기" }
+    ],
+    threadText:"제미나이 유료, 아직 29,000원 내고 있어?\n대학생이면 월 7,300원이야. 74% 할인.\n\n저장공간 5TB에 최대 4년.\n신청은 12/31까지.\n\n개인 Gmail → one.google.com/ai-student\nSheerID 인증 → 결제수단 등록.\n학교 계정으로 로그인하면 안 돼.\n\n막히는 건 보통 세 가지야.\n학교 계정 / 가족 그룹 가입 / 생년월일 불일치.\n\n대학생 아니면 AI 플러스가 현실적이야. 월 11,000원."
+  }
+];
+
+let srcState = {};
+let srcFilter = "all";
+const srcOpen = new Set();
+
+function loadSources(){
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(SRC_KEY) || "{}") || {}; } catch(e){ saved = {}; }
+  srcState = {};
+  SOURCES.forEach(s=>{
+    const v = saved[s.id];
+    srcState[s.id] = (typeof v === "string" && SRC_STATUS[v]) ? v : "in";
+  });
+}
+function saveSources(){ try { localStorage.setItem(SRC_KEY, JSON.stringify(srcState)); } catch(e){} }
+function srcStatus(id){ return srcState[id] || "in"; }
+function srcCounts(){
+  const c = { all:SOURCES.length, in:0, pick:0, making:0, drop:0 };
+  SOURCES.forEach(s=>{ c[srcStatus(s.id)] += 1; });
+  return c;
+}
+
+function renderStrip(){
+  const c = srcCounts();
+  document.getElementById("stripN").textContent = c.all;
+  document.getElementById("stripS").textContent =
+    "채택 " + c.pick + " · 제작중 " + c.making + " · 버림 " + c.drop + " · 남은 소재 " + c.in;
+}
+
+function renderFilters(){
+  const c = srcCounts();
+  document.getElementById("srcFilters").innerHTML = SRC_FILTERS.map(([k,label])=>(
+    '<button class="fchip' + (srcFilter === k ? " on" : "") + '" type="button" data-f="' + k + '" aria-pressed="' + (srcFilter === k ? "true" : "false") + '">' +
+      label + '<em>' + c[k] + '</em></button>'
+  )).join("");
+}
+
+function srcActions(s){
+  const st = srcStatus(s.id);
+  const peek = '<button class="sc-btn ghost" type="button" data-peek="' + s.id + '">' + (srcOpen.has(s.id) ? "초안 접기" : "장별 초안") + '</button>';
+  if (st === "in"){
+    return '<button class="sc-btn pick" type="button" data-act="pick" data-id="' + s.id + '">채택</button>' +
+      '<button class="sc-btn drop" type="button" data-act="drop" data-id="' + s.id + '">버리기</button>' + peek;
+  }
+  if (st === "pick"){
+    return '<button class="sc-btn pick" type="button" data-act="making" data-id="' + s.id + '">제작 시작</button>' +
+      '<button class="sc-btn drop" type="button" data-act="in" data-id="' + s.id + '">되돌리기</button>' + peek;
+  }
+  if (st === "making"){
+    return '<button class="sc-btn pick" type="button" data-act="pick" data-id="' + s.id + '">채택으로</button>' +
+      '<button class="sc-btn drop" type="button" data-act="drop" data-id="' + s.id + '">버리기</button>' + peek;
+  }
+  return '<button class="sc-btn pick" type="button" data-act="in" data-id="' + s.id + '">되돌리기</button>' + peek;
+}
+
+function escHtml(t){
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function srcDraft(s){
+  const scenes = s.scenes.map(sc=>(
+    '<div class="dr"><span class="dr-n">' + sc.n + '</span>' +
+      '<div class="dr-b"><span class="dr-role">' + sc.role + '</span>' +
+        '<b class="dr-head">' + sc.head + '</b>' +
+        '<span class="dr-body">' + sc.body.split("\n").join("<br>") + '</span>' +
+      '</div></div>'
+  )).join("");
+  const thread = s.threadText
+    ? '<div class="dr-thread"><div class="dt-h">쓰레드 버전</div><pre>' + escHtml(s.threadText) + '</pre></div>'
+    : '';
+  return '<div class="sc-draft">' +
+      '<div class="sc-draft-h">장별 초안<b>' + s.scenes.length + '장' + (s.type === "카드뉴스" ? " · 1080×1350" : "") + '</b></div>' +
+      scenes + thread +
+      '<button class="dr-copy" type="button" data-copy="' + s.id + '">' + COPY_SVG + '초안 복사용 지시문 복사</button>' +
+      '<p class="dr-tip">피클·클로드에 붙여 넣으면 2단계(초안 다듬기)부터 이어 가요</p>' +
+    '</div>';
+}
+
+function srcCard(s){
+  const meta = SRC_STATUS[srcStatus(s.id)];
+  const pts = s.points.map(p=>'<span>' + p + '</span>').join("");
+  const note = s.note ? '<div class="sc-note">' + s.note + '</div>' : '';
+  const draft = srcOpen.has(s.id) ? srcDraft(s) : '';
+  return '<article class="scard">' +
+      '<div class="sc-top">' +
+        '<span class="chip ' + s.bc + '">' + s.brand + '</span>' +
+        '<span class="chip ty">' + s.type + '</span>' +
+        '<span class="sbadge ' + meta.cls + '">' + meta.label + '</span>' +
+      '</div>' +
+      '<h3 class="sc-title">' + s.title + '</h3>' +
+      '<p class="sc-sum">' + s.summary + '</p>' +
+      '<div class="sc-pts">' + pts + '</div>' + note +
+      '<div class="sc-src">출처 · <a href="' + s.src.url + '" target="_blank" rel="noopener noreferrer">' + s.src.label + '</a><span class="sc-date">' + s.date + '</span></div>' +
+      '<div class="sc-acts">' + srcActions(s) + '</div>' +
+      draft +
+    '</article>';
+}
+
+function renderSources(){
+  const list = SOURCES.filter(s=> srcFilter === "all" || srcStatus(s.id) === srcFilter);
+  const box = document.getElementById("srcList");
+  if (!list.length){
+    box.innerHTML = '<div class="blk" style="padding:4px 15px"><div class="none">' +
+      (srcFilter === "all" ? "아직 소재가 없어요" : "이 상태에 있는 소재가 없어요") + '</div></div>';
+    return;
+  }
+  box.innerHTML = list.map(srcCard).join("");
+}
+
+function buildPrompt(s){
+  const lines = [];
+  lines.push("[" + s.brand + " · " + s.type + " 소재 → 장별 초안 이어서]");
+  lines.push("브랜드: " + s.brand);
+  lines.push("유형: " + s.type + (s.type === "카드뉴스" ? " (4:5 · 1080×1350)" : " (9:16 · 1080×1920)"));
+  lines.push("제목(가제): " + s.title);
+  lines.push("");
+  lines.push("검증된 사실:");
+  s.points.forEach(p=>lines.push("- " + p));
+  if (s.note){ lines.push(""); lines.push("메모: " + s.note); }
+  lines.push("출처: " + s.src.label + " " + s.src.url);
+  lines.push("");
+  lines.push("장별 초안:");
+  s.scenes.forEach(sc=>{
+    lines.push(sc.n + "장 [" + sc.role + "] " + sc.head);
+    sc.body.split("\n").forEach(b=>lines.push("   · " + b));
+  });
+  if (s.threadText){ lines.push(""); lines.push("쓰레드 버전:"); lines.push(s.threadText); }
+  lines.push("");
+  lines.push("요청:");
+  lines.push("1) 위 초안을 " + s.brand + " 톤(짧은 문장, 1문장=1줄, 이모지·해시태그 최소)으로 장별로 다듬어 주세요.");
+  lines.push("2) 확인되지 않은 수치·후기·보장 표현은 넣지 말고, 애매한 부분은 [확인 필요]로 표시해 주세요.");
+  lines.push("3) 확정되면 클로드 Figma로 1080×1350 프레임을 만들고 칩·헤드라인·본문 박스 위치까지 잡아 주세요.");
+  lines.push("4) 마지막 장 CTA는 프로필 팔로우·댓글 키워드 형식으로 정리해 주세요.");
+  return lines.join("\n");
+}
+
+document.getElementById("srcList").addEventListener("click", e=>{
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.act){
+    const id = b.dataset.id, act = b.dataset.act;
+    srcState[id] = act;
+    if (act !== "drop") srcOpen.add(id); else srcOpen.delete(id);
+    saveSources();
+    if (srcFilter !== "all") srcFilter = "all";
+    renderFilters(); renderSources(); renderStrip();
+    toast(act === "pick" ? "채택했어요 · 장별 초안을 열었어요" :
+          act === "making" ? "제작중으로 옮겼어요" :
+          act === "drop" ? "소재함에서 내렸어요" : "소재함으로 되돌렸어요");
+    return;
+  }
+  if (b.dataset.peek){
+    const id = b.dataset.peek;
+    if (srcOpen.has(id)) srcOpen.delete(id); else srcOpen.add(id);
+    renderSources();
+    return;
+  }
+  if (b.dataset.copy){
+    const s = SOURCES.find(x=>x.id === b.dataset.copy);
+    if (s) copyText(buildPrompt(s));
+  }
+});
+
+document.getElementById("srcFilters").addEventListener("click", e=>{
+  const b = e.target.closest("[data-f]");
+  if (!b) return;
+  srcFilter = b.dataset.f;
+  renderFilters(); renderSources();
+});
+
+document.getElementById("srcStrip").addEventListener("click", ()=>showTab("sources"));
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove("on"), 1700);
+}
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      ()=>toast("지시문을 복사했어요"),
+      ()=>legacyCopy(text)
+    );
+  } else legacyCopy(text);
+}
+function legacyCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  toast(ok ? "지시문을 복사했어요" : "복사가 안 됐어요. 다시 눌러 주세요");
+}
+
 /* ── 탭 ──────────────────────────────────────────────── */
 const tabBtns = [...document.querySelectorAll(".tab")];
 function showTab(name){
@@ -1107,12 +1570,16 @@ document.addEventListener("keydown", e=>{
 });
 document.getElementById("lockBtn").addEventListener("click", lockNow);
 
-/* ── 시작 ────────────────────────────────────────────── */
+/* ── 시작 ───────────────────────────────────────────── */
 loadState();
 renderGrid();
 renderSchedule();
 renderPending();
 renderChecklist();
+loadSources();
+renderStrip();
+renderFilters();
+renderSources();
 paintDots();
 
 let remembered = false;
