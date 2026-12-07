@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초보 원장님 오픈 세팅 생성기 · 살롱킥</title>
+<meta name="description" content="샵 이름만 넣으면 네이버 플레이스 소개글, 카카오채널 자동응답, 노쇼 규정, 오픈 체크리스트까지 한 번에. 1분 입력하고 복사만 하세요.">
+<meta name="theme-color" content="#FDFAF7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪄</text></svg>">
+<style>
+/* ══════════════════════════════════════════════════════
+   살롱킥 · 초보 원장님 오픈 세팅 생성기
+   cream #FDFAF7 · white cards · lavender #8B7CF6 · rose #F2729E
+   ══════════════════════════════════════════════════════ */
+:root{
+  --bg:#FDFAF7; --card:#FFFFFF;
+  --ink:#2A2430; --ink2:#514759; --muted:#948BA0; --muted2:#B3AABD;
+  --line:#EFE7E1; --line2:#F7F1EC; --wash:#FBF7F4;
+  --lav:#8B7CF6; --lav-d:#6C5AE0; --lav-soft:#F0ECFF;
+  --rose:#F2729E; --rose-d:#D9507F; --rose-soft:#FFEBF2;
+  --mint:#25A98A; --mint-soft:#E4F7F1;
+  --amber:#D98A1E; --amber-soft:#FDF1DC;
+  --shadow:0 14px 34px -22px rgba(86,64,116,.45);
+  --shadow-sm:0 6px 18px -12px rgba(86,64,116,.35);
+  --r:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 8% -6%, #EFE9FF 0%, rgba(239,233,255,0) 62%),
+    radial-gradient(760px 400px at 98% 2%, #FFE9F1 0%, rgba(255,233,241,0) 64%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+  min-height:100vh;
+}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+::selection{background:rgba(139,124,246,.22)}
+.app{max-width:480px;margin:0 auto;padding:0 16px 56px}
+
+/* ── header ── */
+.top{display:flex;align-items:center;gap:10px;padding:14px 0 10px;position:sticky;top:0;z-index:40;
+  background:var(--bg);
+  box-shadow:0 10px 14px -14px rgba(86,64,116,.28)}
+.mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(145deg,#EDE7FF,#FFE6EF 60%,#FFF3E6);
+  box-shadow:inset 0 0 0 1px rgba(139,124,246,.18),0 8px 18px -12px rgba(139,124,246,.8)}
+.brand{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand b{font-size:14.5px;letter-spacing:-.01em}
+.brand span{font-size:10.5px;letter-spacing:.14em;color:var(--muted2);font-weight:600}
+.top .ver{margin-left:auto;font-size:10.5px;color:var(--muted2);letter-spacing:.08em;font-weight:700;
+  border:1px solid var(--line);border-radius:99px;padding:4px 9px;background:#fff}
+
+/* ── hero ── */
+.hero{padding:16px 2px 4px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;
+  color:var(--lav-d);background:var(--lav-soft);border-radius:99px;padding:5px 11px;margin-bottom:13px}
+.hero h1{margin:0;font-size:27px;line-height:1.34;letter-spacing:-.035em;font-weight:900}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--lav) 0%,var(--rose) 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:11px 0 0;font-size:13.6px;line-height:1.72;color:var(--ink2)}
+.steps{display:flex;align-items:center;gap:7px;margin:16px 0 0;font-size:11.5px;color:var(--muted);font-weight:700;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line2);border-radius:99px;padding:5px 10px;box-shadow:var(--shadow-sm)}
+.step i{font-style:normal;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:#fff;background:linear-gradient(140deg,var(--lav),var(--rose))}
+.steps .sep{color:var(--muted2)}
+
+/* ── generic ── */
+.section{margin-top:26px}
+.section-head{display:flex;align-items:baseline;gap:8px;margin:0 2px 11px}
+.section-head h2{margin:0;font-size:16px;letter-spacing:-.02em;font-weight:900}
+.section-head .sub{font-size:11.5px;color:var(--muted);font-weight:600}
+.section-head .right{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 16px}
+.hint{font-size:11.5px;color:var(--muted);margin:7px 0 0;line-height:1.6}
+.hint b{color:var(--lav-d);font-weight:800}
+
+/* ── sample button ── */
+.sample{width:100%;display:flex;align-items:center;gap:11px;text-align:left;
+  background:linear-gradient(120deg,#FFF6F9,#F7F3FF 72%);
+  border:1.5px dashed rgba(242,114,158,.55);border-radius:16px;padding:13px 15px;
+  box-shadow:0 10px 24px -20px rgba(242,114,158,.9);transition:transform .12s, box-shadow .12s}
+.sample:active{transform:scale(.985)}
+.sample .ico{font-size:19px}
+.sample .txt{flex:1;min-width:0}
+.sample .txt b{display:block;font-size:13.5px;font-weight:900;color:var(--rose-d);letter-spacing:-.01em}
+.sample .txt span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.sample .go{font-size:11px;font-weight:900;color:#fff;background:linear-gradient(140deg,var(--lav),var(--rose));border-radius:99px;padding:6px 10px;white-space:nowrap}
+
+/* ── form ── */
+.form-card{padding:20px 16px 17px;scroll-margin-top:66px}
+.field{margin-bottom:17px}
+.field:last-of-type{margin-bottom:6px}
+.field > label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em;margin-bottom:8px}
+.field > label .num{width:17px;height:17px;border-radius:6px;background:var(--lav-soft);color:var(--lav-d);
+  font-size:10px;display:grid;place-items:center;font-weight:900}
+.field > label .opt{font-size:10.5px;font-weight:700;color:var(--muted2);margin-left:auto;letter-spacing:0}
+input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--wash);border-radius:13px;
+  padding:12px 13px;font-size:16px;color:var(--ink);outline:none;transition:border-color .15s,background .15s;-webkit-appearance:none}
+input[type=text]::placeholder{color:var(--muted2)}
+input[type=text]:focus{border-color:rgba(139,124,246,.75);background:#fff;box-shadow:0 0 0 4px rgba(139,124,246,.10)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink2);border-radius:99px;
+  padding:7px 12px;font-size:12.6px;font-weight:700;transition:all .13s;-webkit-tap-highlight-color:transparent}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--lav-soft);border-color:rgba(139,124,246,.6);color:var(--lav-d);box-shadow:inset 0 0 0 1px rgba(139,124,246,.18)}
+.chip.on::before{content:"✓ ";font-weight:900}
+.chip[data-chip="strength"].on{background:var(--rose-soft);border-color:rgba(242,114,158,.55);color:var(--rose-d);box-shadow:inset 0 0 0 1px rgba(242,114,158,.16)}
+.mini{font-size:12.6px;padding:10px 12px}
+
+.cta{width:100%;margin-top:14px;border:0;border-radius:16px;padding:17px 14px;
+  background:linear-gradient(120deg,var(--lav) 0%,#A87CF0 46%,var(--rose) 100%);
+  color:#fff;font-size:15.5px;font-weight:900;letter-spacing:-.02em;
+  box-shadow:0 16px 30px -16px rgba(139,124,246,.85);transition:transform .12s, box-shadow .12s}
+.cta:active{transform:translateY(1px) scale(.992);box-shadow:0 8px 18px -14px rgba(139,124,246,.8)}
+.form-foot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:11px;font-size:11px;color:var(--muted2)}
+
+/* ── results ── */
+.results{display:none;margin-top:30px;scroll-margin-top:66px}
+.results.on{display:block;animation:rise .4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.results-head{display:flex;align-items:center;gap:8px;margin:0 2px 12px}
+.results-head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.02em}
+.results-head .edit{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--ink2);
+  border-radius:99px;padding:6px 11px;font-size:11.5px;font-weight:800}
+.summary{background:linear-gradient(120deg,#F5F1FF,#FFF1F6);border:1px solid #EDE5FB;border-radius:14px;
+  padding:12px 14px;font-size:12.3px;color:var(--ink2);line-height:1.65;margin-bottom:12px}
+.summary b{color:var(--lav-d)}
+.summary .warn{color:var(--amber);font-weight:800}
+
+.tabs{display:flex;gap:5px;padding:4px;background:#F4EEE9;border-radius:15px;margin-bottom:14px;overflow-x:auto;
+  scrollbar-width:none;-ms-overflow-style:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-width:0;border:0;background:transparent;color:var(--ink2);border-radius:11px;
+  padding:9px 6px;font-size:11.8px;font-weight:800;white-space:nowrap;letter-spacing:-.03em;
+  display:flex;align-items:center;justify-content:center;gap:3px;transition:background .15s,color .15s,box-shadow .15s}
+.tab.on{background:#fff;color:var(--lav-d);box-shadow:0 4px 12px -8px rgba(86,64,116,.5)}
+.tab .tb{font-size:8.6px;font-weight:900;border-radius:99px;padding:1px 4px;letter-spacing:0}
+.tab .tb.free{background:var(--mint-soft);color:var(--mint)}
+.tab .tb.part{background:var(--amber-soft);color:var(--amber)}
+.tab .tb.lock{background:#F1ECF5;color:#7B6E88}
+
+.panel{display:none}
+.panel.on{display:block}
+.panel-intro{font-size:12px;color:var(--muted);line-height:1.65;margin:0 2px 12px}
+.panel-intro b{color:var(--ink2)}
+
+/* ── copy card ── */
+.cc{background:#fff;border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);
+  padding:15px 15px 14px;margin-bottom:12px}
+.cc-head{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+.kick{font-size:10px;font-weight:900;letter-spacing:.09em;color:var(--lav-d);background:var(--lav-soft);
+  border-radius:6px;padding:3px 7px}
+.kick.rose{color:var(--rose-d);background:var(--rose-soft)}
+.cc h3{margin:0 0 10px;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.45}
+.copy-btn{margin-left:auto;border:0;border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:900;
+  background:var(--lav-soft);color:var(--lav-d);transition:all .15s;white-space:nowrap}
+.copy-btn:active{transform:scale(.95)}
+.copy-btn.done{background:var(--mint-soft);color:var(--mint)}
+.copy-btn.islocked{background:#F3EFF6;color:#8B7F96}
+.copytext{white-space:pre-wrap;word-break:break-word;font-size:13.6px;line-height:1.82;color:#3D3547;
+  background:#FCFAF8;border:1px solid #F4EEE9;border-radius:12px;padding:13px 13px 14px;letter-spacing:-.005em}
+.copytext.sm{font-size:12.8px;line-height:1.78}
+.blurred{filter:blur(4.4px);opacity:.5;user-select:none;pointer-events:none;
+  max-height:170px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 58%,transparent 100%);mask-image:linear-gradient(#000 58%,transparent 100%)}
+.lock-note{display:flex;align-items:center;gap:6px;font-size:11.3px;color:var(--muted);margin-top:9px;font-weight:600}
+.lock-note .lk{font-size:12px}
+.card-hint{font-size:11px;color:var(--muted2);margin:9px 0 0;line-height:1.6}
+.block + .block{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.block-head{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.block-head span{font-size:11.3px;font-weight:900;color:var(--ink2)}
+.block-head .copy-btn{padding:5px 10px;font-size:11px}
+
+/* ── unlock ── */
+.unlock{position:relative;overflow:hidden;background:#fff;border:1.5px solid #EDE4FA;border-radius:18px;
+  padding:19px 16px 16px;margin-bottom:14px;text-align:center;box-shadow:0 18px 40px -28px rgba(139,124,246,.9)}
+.unlock::before{content:"";position:absolute;inset:-40% -30% auto;height:180px;
+  background:radial-gradient(closest-side,rgba(139,124,246,.20),transparent 72%)}
+.unlock .em{position:relative;font-size:26px;line-height:1}
+.unlock h3{position:relative;margin:7px 0 5px;font-size:16px;font-weight:900;letter-spacing:-.02em}
+.unlock p{position:relative;margin:0 0 13px;font-size:12.2px;color:var(--muted);line-height:1.65}
+.unlock .row{position:relative;display:flex;gap:7px}
+.unlock input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--wash);border-radius:12px;
+  padding:12px 13px;font-size:16px;letter-spacing:.06em;text-transform:uppercase;outline:none;font-weight:800;color:var(--ink)}
+.unlock input::placeholder{letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted2)}
+.unlock input:focus{border-color:rgba(139,124,246,.7);background:#fff;box-shadow:0 0 0 4px rgba(139,124,246,.10)}
+.unlock button{border:0;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,var(--lav),var(--rose));box-shadow:0 12px 22px -16px rgba(139,124,246,.9);white-space:nowrap}
+.unlock button:active{transform:scale(.97)}
+.unlock .err{position:relative;margin:9px 0 0;font-size:11.5px;font-weight:800;color:#D64545;display:none}
+.unlock .err.on{display:block}
+.testhint{position:relative;margin:11px 0 0;font-size:10.8px;color:var(--muted2);letter-spacing:.02em}
+.testhint b{color:var(--lav-d);background:var(--lav-soft);border-radius:5px;padding:1px 5px;letter-spacing:.06em}
+
+/* ── checklist ── */
+.progress{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.progress .bar{flex:1;height:7px;border-radius:99px;background:#F1EBF6;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--lav),var(--rose));transition:width .35s ease}
+.progress .n{font-size:11.5px;font-weight:900;color:var(--lav-d);min-width:44px;text-align:right}
+.cl{display:flex;align-items:flex-start;gap:11px;padding:12px 2px;border-bottom:1px solid var(--line2)}
+.cl:last-child{border-bottom:0}
+.cl input{position:absolute;opacity:0;width:0;height:0}
+.cl .box{flex:0 0 auto;width:21px;height:21px;border-radius:7px;border:1.8px solid #DED3E6;background:#fff;
+  display:grid;place-items:center;margin-top:1px;transition:all .15s}
+.cl .box::after{content:"✓";font-size:12px;font-weight:900;color:#fff;opacity:0;transform:scale(.6);transition:all .15s}
+.cl input:checked + .box{background:linear-gradient(140deg,var(--lav),var(--rose));border-color:transparent}
+.cl input:checked + .box::after{opacity:1;transform:none}
+.cl .body{flex:1;min-width:0}
+.cl .body b{display:block;font-size:13.2px;font-weight:800;letter-spacing:-.01em;transition:color .15s}
+.cl .body span{display:block;font-size:11.4px;color:var(--muted);margin-top:1px;line-height:1.55}
+.cl input:checked ~ .body b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(148,139,160,.6)}
+.cl .body a{color:var(--lav-d);font-weight:800;text-decoration:none;border-bottom:1px solid rgba(139,124,246,.35)}
+.cl-note{font-size:11px;color:var(--muted2);margin:12px 0 0;line-height:1.6}
+
+/* ── footer / toast ── */
+.foot{margin-top:34px;text-align:center;font-size:11px;color:var(--muted2);line-height:1.9}
+.foot b{color:var(--muted);font-weight:800;letter-spacing:-.01em}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+  background:#2A2430;color:#fff;font-size:12.5px;font-weight:700;padding:11px 17px;border-radius:99px;
+  box-shadow:0 16px 34px -14px rgba(0,0,0,.6);z-index:99;max-width:calc(100vw - 32px);text-align:center;
+  transition:opacity .2s ease, transform .2s ease}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="mark">🪄</div>
+    <div class="brand"><b>살롱킥 세팅</b><span>SALON OPEN KIT</span></div>
+    <span class="ver">v1.0</span>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">🌷 초보 원장님 오픈 기본세팅</span>
+    <h1>샵 이름만 넣으면<br><em>오픈 문구가 한 번에</em></h1>
+    <p>네이버 플레이스 소개글부터 카카오채널 자동응답, 노쇼 규정, 오픈 체크리스트까지. 1분 입력하고 복사만 하세요.</p>
+    <div class="steps">
+      <span class="step"><i>1</i>입력</span><span class="sep">›</span>
+      <span class="step"><i>2</i>생성</span><span class="sep">›</span>
+      <span class="step"><i>3</i>복사해서 붙여넣기</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <button class="sample" id="sampleBtn" type="button">
+      <span class="ico">✨</span>
+      <span class="txt"><b>예시로 바로 채우기</b><span>여니뷰티 기준 샘플로 결과를 먼저 볼 수 있어요</span></span>
+      <span class="go">체험</span>
+    </button>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>샵 정보 입력</h2><span class="sub">1분이면 충분해요</span></div>
+    <div class="card form-card">
+      <div class="field">
+        <label for="shopName"><span class="num">1</span>샵 이름</label>
+        <input type="text" id="shopName" placeholder="예) 여니뷰티" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="region"><span class="num">2</span>지역 · 랜드마크</label>
+        <input type="text" id="region" placeholder="예) 청주 흥덕구 송정동 · 대농공원 도보 5분" autocomplete="off">
+        <p class="hint">동네와 가까운 랜드마크를 함께 적으면 손님이 찾기 쉬워요.</p>
+      </div>
+
+      <div class="field">
+        <label><span class="num">3</span>주력 시술<span class="opt">여러 개 선택</span></label>
+        <div class="chips" id="treatChips"></div>
+        <input type="text" id="treatCustom" class="mini" placeholder="직접 입력 (콤마로 구분) 예) 두피스파, 왁싱" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="price"><span class="num">4</span>대표 가격 · 소요시간</label>
+        <input type="text" id="price" placeholder="예) 속눈썹펌 4만 원대 · 60분" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label><span class="num">5</span>주차 · 매장 강점<span class="opt">여러 개 선택</span></label>
+        <div class="chips" id="strengthChips"></div>
+        <input type="text" id="strengthCustom" class="mini" placeholder="직접 입력 예) 반려동물 동반 불가, 주차 2대" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="booking"><span class="num">6</span>예약 채널</label>
+        <input type="text" id="booking" placeholder="예) 네이버 예약 / 카카오채널" autocomplete="off">
+      </div>
+
+      <button class="cta" id="generateBtn" type="button">🪄 우리 샵 세팅 문구 한 번에 만들기</button>
+      <div class="form-foot"><span>🔒</span><span>입력한 정보는 이 기기 브라우저에만 저장됩니다</span></div>
+    </div>
+  </section>
+
+  <section class="results" id="results">
+    <div class="results-head">
+      <h2>🪄 완성된 세팅 문구</h2>
+      <button class="edit" id="editBtn" type="button">입력 수정</button>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="panels"></div>
+  </section>
+
+  <footer class="foot">
+    <b>살롱킥 · 초보 원장님 오픈 기본세팅</b><br>
+    대괄호 [ ] 안은 샵 기준으로 바꿔 쓰세요.<br>
+    © 2026 살롱킥
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LS = {
+    unlock: 'salonSetup.unlocked.v1',
+    form:   'salonSetup.form.v1',
+    check:  'salonSetup.check.v1'
+  };
+  var TEST_CODE = 'SALON2026';
+
+  var TREAT_CHIPS = ['반영구 눈썹','속눈썹펌','속눈썹연장','두피문신 SMP','피부관리','네일'];
+  var STRENGTH_CHIPS = ['건물 앞 무료주차','1인 프라이빗 샵','100% 예약제','1:1 맞춤 상담'];
+
+  var SAMPLE = {
+    name: '여니뷰티',
+    region: '청주 흥덕구 송정동 · 대농공원 도보 5분',
+    treat: ['반영구 눈썹','속눈썹펌','두피문신 SMP'],
+    price: '속눈썹펌 4만 원대 · 60분',
+    strength: ['건물 앞 무료주차','1인 프라이빗 샵','100% 예약제','1:1 맞춤 상담'],
+    booking: '네이버 예약 / 카카오채널'
+  };
+
+  var PREP = {
+    '속눈썹펌': {
+      before: '눈 화장은 지우고, 렌즈는 빼고 와 주세요.',
+      short: '화장은 지우고 렌즈는 빼고 와 주세요',
+      after: '24시간은 물 · 사우나 · 화장을 피해 주세요. 유지 기간은 보통 4~6주입니다.'
+    },
+    '속눈썹연장': {
+      before: '렌즈는 빼고, 시술 전날 과음은 피해 주세요.',
+      short: '렌즈는 빼고 와 주세요',
+      after: '24시간은 물 · 화장을 피해 주세요. 유지 기간은 보통 3~4주입니다.'
+    },
+    '반영구 눈썹': {
+      before: '시술 3일 전부터 레티놀 · 각질 제거를 멈추고, 카페인과 음주는 피해 주세요.',
+      short: '레티놀 · 각질 제거를 멈추고 오세요',
+      after: '1주일은 물 · 사우나 · 선크림을 조심해 주세요. 2차 보정은 4주 뒤, 유지 기간은 1~2년입니다.'
+    },
+    '두피문신 SMP': {
+      before: '시술 전날 머리를 감고, 3일 전부터 음주와 두피 자극 제품은 피해 주세요.',
+      short: '전날 머리를 감고, 음주는 피해 주세요',
+      after: '3일은 세정 · 사우나 · 수영을 피해 주세요. 2차 시술은 2~4주 뒤에 진행합니다.'
+    },
+    '피부관리': {
+      before: '시술 3일 전 각질 제거와 레티놀 사용을 멈춰 주세요.',
+      short: '각질 제거 · 레티놀은 3일 전에 멈춰 주세요',
+      after: '보습과 자외선 차단을 꾸준히 해 주세요. 2~3일은 사우나 · 음주를 피해 주세요.'
+    },
+    '네일': {
+      before: '기존 젤네일 제거 여부를 미리 알려 주세요.',
+      short: '기존 젤네일 제거 여부를 알려 주세요',
+      after: '손톱 끝을 무리하게 쓰지 말아 주세요. 유지 기간은 보통 3~4주입니다.'
+    }
+  };
+
+  var STRENGTH_LINES = {
+    '건물 앞 무료주차': '건물 앞에 무료 주차 공간이 있어 차로 오셔도 편합니다.',
+    '1인 프라이빗 샵': '1인 프라이빗 샵이라 다른 손님과 마주치지 않고 편안하게 시술받으실 수 있습니다.',
+    '100% 예약제': '100% 예약제로 운영해, 기다리지 않고 예약한 시간에 바로 시작합니다.',
+    '1:1 맞춤 상담': '시술 전 1:1 상담으로 얼굴형과 피부 상태에 맞춰 디자인을 잡습니다.'
+  };
+
+  var CHECK_ITEMS = [
+    { t:'네이버 플레이스 등록', d:'사업자등록증과 샵 사진 5장 이상을 준비해 주세요' },
+    { t:'소개글 · 오시는 길 반영', d:'위에서 만든 문구를 그대로 붙여넣기' },
+    { t:'카카오채널 개설', d:'채널 이름은 샵 이름과 똑같이, 프로필 사진도 함께' },
+    { t:'챗봇 자동응답 4종 등록', d:'가격 · 예약 · 위치 · 주의사항 순서로' },
+    { t:'예약금 · 노쇼 규정 공지', d:'채널 공지와 플레이스 소개글에 함께 올리기' },
+    { t:'시술동의서 준비', d:'<a href="https://cateyegirl90-ship-it.github.io/consent/" target="_blank" rel="noopener">동의서 앱 열기 →</a>' },
+    { t:'단골 안내 문자 1회 발송', d:'오픈 소식과 새 예약 채널을 기존 손님께 알리기' }
+  ];
+
+  var TEXTS = {};
+  var state = {
+    treat: [], strength: [], unlocked: false, generated: false, tab: 'naver', check: {}
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function val(id){ var el = $(id); return el ? el.value.trim() : ''; }
+  function splitList(s){
+    return String(s||'').split(/[,，、\/]/).map(function(x){ return x.trim(); }).filter(Boolean);
+  }
+  function uniq(arr){
+    var out = [];
+    arr.forEach(function(x){ if (x && out.indexOf(x) < 0) out.push(x); });
+    return out;
+  }
+  /* 마지막 글자 받침 유무로 조사를 고른다 (한글 우선, 숫자·영문은 근사) */
+  function batchim(word){
+    var s = String(word || '').trim();
+    var ch = s.slice(-1);
+    var c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 !== 0;
+    if (/[0-9]/.test(ch)) return '013678'.indexOf(ch) >= 0;
+    return false;
+  }
+  function josa(word, withB, withoutB){
+    return String(word) + (batchim(word) ? withB : withoutB);
+  }
+  function part(word, withB, withoutB){ return batchim(word) ? withB : withoutB; }
+  function ro(word){
+    var s = String(word).trim(), c = s.charCodeAt(s.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3){
+      var jong = (c - 0xAC00) % 28;
+      return (jong === 0 || jong === 8) ? '로' : '으로';
+    }
+    if (c >= 48 && c <= 57) return part(s, '으로', '로');
+    return '로';
+  }
+
+  /* ── storage ─────────────────────────────────── */
+  function load(){
+    try{
+      state.unlocked = localStorage.getItem(LS.unlock) === '1';
+      var f = JSON.parse(localStorage.getItem(LS.form) || 'null');
+      if (f){
+        ['shopName','region','price','booking','treatCustom','strengthCustom'].forEach(function(k){
+          if ($(k) && typeof f[k] === 'string') $(k).value = f[k];
+        });
+        state.treat = Array.isArray(f.treat) ? f.treat.filter(function(v){ return TREAT_CHIPS.indexOf(v) >= 0; }) : [];
+        state.strength = Array.isArray(f.strength) ? f.strength.filter(function(v){ return STRENGTH_CHIPS.indexOf(v) >= 0; }) : [];
+      }
+      var c = JSON.parse(localStorage.getItem(LS.check) || 'null');
+      if (c && typeof c === 'object') state.check = c;
+    }catch(e){}
+  }
+  function saveForm(){
+    try{
+      localStorage.setItem(LS.form, JSON.stringify({
+        shopName: val('shopName'), region: val('region'), price: val('price'),
+        booking: val('booking'), treatCustom: val('treatCustom'), strengthCustom: val('strengthCustom'),
+        treat: state.treat, strength: state.strength
+      }));
+    }catch(e){}
+  }
+  function saveCheck(){ try{ localStorage.setItem(LS.check, JSON.stringify(state.check)); }catch(e){} }
+
+  /* ── chips ───────────────────────────────────── */
+  function buildChips(){
+    $('treatChips').innerHTML = TREAT_CHIPS.map(function(v){
+      return '<button type="button" class="chip" data-chip="treat" data-v="' + esc(v) + '">' + esc(v) + '</button>';
+    }).join('');
+    $('strengthChips').innerHTML = STRENGTH_CHIPS.map(function(v){
+      return '<button type="button" class="chip" data-chip="strength" data-v="' + esc(v) + '">' + esc(v) + '</button>';
+    }).join('');
+    syncChips();
+  }
+  function syncChips(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chip]'), function(b){
+      var kind = b.getAttribute('data-chip'), v = b.getAttribute('data-v');
+      var on = (kind === 'treat' ? state.treat : state.strength).indexOf(v) >= 0;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ── data ────────────────────────────────────── */
+  function getData(){
+    var name = val('shopName') || '우리 샵';
+    var region = val('region') || '우리 동네';
+    var treats = uniq(state.treat.concat(splitList(val('treatCustom'))));
+    var strengths = uniq(state.strength.concat(splitList(val('strengthCustom'))));
+    var price = val('price') || '시술별 3만 원대 · 60분 내외';
+    var booking = val('booking') || '네이버 예약 · 카카오채널';
+    var main = treats[0] || '대표 시술';
+    var regionFirst = region.split(/\s*[·\/]\s*/)[0].trim() || region;
+    var hasParking = strengths.some(function(s){ return s.indexOf('주차') >= 0; });
+    var reserv = strengths.some(function(s){ return s.indexOf('예약제') >= 0; });
+    var dur = (price.match(/(\d+\s*분(?:\s*[~\-]\s*\d+\s*분)?)/) || [])[0];
+    return {
+      name: name, region: region, regionFirst: regionFirst,
+      treats: treats, main: main,
+      treatList: treats.length ? treats.join(' · ') : '뷰티 시술',
+      strengths: strengths, price: price, booking: booking,
+      hasParking: hasParking, reserv: reserv,
+      duration: dur ? dur.replace(/\s+/g,'') : '[소요 시간]',
+      parkingShort: hasParking ? '건물 앞 무료 주차' : '인근 공영주차장'
+    };
+  }
+
+  function strengthLines(d){
+    if (!d.strengths.length){
+      return '· 상담부터 시술까지 원장이 직접 1:1로 진행합니다.';
+    }
+    return d.strengths.map(function(s){
+      var line = STRENGTH_LINES[s] || (/[.!?]$/.test(s) ? s : s + '.');
+      if (!/[.!?]$/.test(line)) line += '.';
+      return '· ' + line;
+    }).join('\n');
+  }
+
+  function parkingDetail(d){
+    return d.hasParking
+      ? '건물 앞 무료 주차 공간이 있습니다. 자리가 협소하니 도착 전에 채널로 한 번 알려 주세요.'
+      : '전용 주차 공간은 없어 인근 공영주차장을 이용해 주세요. 위치는 예약 확정 후 안내드립니다.';
+  }
+  function parkingShort(d){
+    return d.hasParking ? '건물 앞 무료 주차 가능' : '인근 공영주차장 이용';
+  }
+  function prepFor(t){
+    if (PREP[t]) return PREP[t];
+    return {
+      before: '시술 전날 과음과 수면 부족은 피해 주세요.',
+      short: '시술 전날 과음은 피해 주세요',
+      after: '시술 후 2~3일은 사우나 · 음주 · 과한 운동을 피해 주세요. 유지 기간은 상담 때 안내드립니다.'
+    };
+  }
+
+  /* ── copy blocks ─────────────────────────────── */
+  function buildIntro(d){
+    return d.name + ' | ' + d.regionFirst + ' ' + d.main + ' 전문 1인 뷰티샵\n\n' +
+      'Q. ' + d.main + ', 어디서 받으면 좋을까요?\n' +
+      josa(d.name, '은', '는') + ' ' + d.regionFirst + '에서 ' + josa(d.treatList, '을', '를') + ' 진행하는 1인 뷰티샵입니다. 예약한 분만 받고, 상담부터 시술까지 원장이 직접 봅니다.\n\n' +
+      'Q. 가격과 소요 시간은 어떻게 되나요?\n' +
+      '대표 시술은 ' + d.price + '입니다. 시술 범위와 디자인에 따라 금액이 달라질 수 있어, 예약 전에 문의 주시면 정확한 금액과 걸리는 시간을 함께 안내드립니다.\n\n' +
+      'Q. ' + d.name + '만의 강점은 무엇인가요?\n' +
+      strengthLines(d) + '\n\n' +
+      'Q. 예약은 어떻게 하나요?\n' +
+      d.booking + ro(d.booking) + ' 받고 있습니다. 원하시는 날짜와 시간을 두 가지 남겨 주시면 맞는 시간으로 확정해 드립니다. 당일 예약은 남은 시간에 한해 안내드려요.\n\n' +
+      'Q. 위치와 주차는 어떻게 되나요?\n' +
+      '위치는 ' + d.region + '입니다. ' + parkingDetail(d) + ' 지도 앱에서 \'' + d.name + '\'' + part(d.name, '을', '를') + ' 검색하시면 바로 오실 수 있어요.\n\n' +
+      '처음 방문이어도 괜찮습니다. 궁금한 점은 편하게 문의 주세요 :)';
+  }
+
+  function buildDirections(d){
+    return '📍 ' + d.name + ' 오시는 길\n\n' +
+      '주소 · ' + d.region + '\n' +
+      '지도 앱에서 \'' + d.name + '\'' + part(d.name, '을', '를') + ' 검색하면 바로 나옵니다.\n\n' +
+      '🚗 주차\n' + parkingDetail(d) + '\n\n' +
+      '🚶 도보 · 대중교통\n' +
+      d.regionFirst + '에서 가까운 위치입니다. 말씀드린 랜드마크를 기준으로 오시면 찾기 쉬워요.\n\n' +
+      '🚪 입구 안내\n' +
+      '건물 안에서 샵을 못 찾으시면 채널로 연락 주세요. 사진으로 안내해 드립니다.\n\n' +
+      '🕒 운영 안내\n' +
+      (d.reserv
+        ? '100% 예약제입니다. 원하시는 시간을 남겨 주시면 맞춰 안내드립니다.'
+        : '방문 전 예약을 부탁드립니다. 예약 문의는 ' + d.booking + '으로 주세요.');
+  }
+
+  function buildConfirm(d){
+    return '[' + d.name + '] 예약 확정 안내 🌸\n\n' +
+      '안녕하세요, ' + d.name + '입니다.\n' +
+      '[예약 날짜 · 시간] 예약이 확정되었습니다.\n\n' +
+      '· 시술 · ' + d.main + '\n' +
+      '· 소요 시간 · ' + d.duration + '\n' +
+      '· 오시는 길 · ' + d.region + '\n' +
+      '· 주차 · ' + parkingShort(d) + '\n\n' +
+      '방문 전 궁금한 점은 이 채널로 편하게 남겨 주세요.\n' +
+      '[예약 날짜]에 뵙겠습니다. 감사합니다!';
+  }
+
+  function buildRemind(d){
+    return '[' + d.name + '] 내일 예약 안내드려요\n\n' +
+      '안녕하세요, ' + d.name + '입니다.\n' +
+      '내일 [예약 시간]에 뵙겠습니다 :)\n\n' +
+      '· 시술 · ' + d.main + '\n' +
+      '· 준비사항 · ' + prepFor(d.main).short + '\n' +
+      '· 오시는 길 · ' + d.region + '\n\n' +
+      '예약 변경이나 취소는 오늘 [시간]까지 알려 주세요.\n' +
+      '늦으실 것 같으면 미리 연락 주시면 조정해 드릴게요. 기다리고 있겠습니다!';
+  }
+
+  function buildWelcome(d){
+    return '안녕하세요, ' + d.name + '입니다 🌸\n' +
+      d.regionFirst + '에서 ' + josa(d.treatList, '을', '를') + ' 하는 1인 뷰티샵이에요.\n\n' +
+      '아래 메뉴에서 궁금한 내용을 골라 주세요.\n\n' +
+      '1. 가격 안내\n' +
+      '2. 예약 문의\n' +
+      '3. 위치 · 주차\n' +
+      '4. 시술 전 주의사항\n\n' +
+      '원하시는 번호를 눌러 주시거나, 편하게 이야기 남겨 주세요 :)';
+  }
+
+  function buildPrice(d){
+    return '💰 가격 안내\n\n' +
+      '대표 시술은 ' + d.price + '입니다.\n\n' +
+      '시술 종류와 범위(디자인, 컬 종류, 연장 개수 등)에 따라 금액과 시간이 달라질 수 있어요.\n' +
+      '정확한 가격은 상담 후 안내드리고, 예약 가능한 시간도 함께 알려드립니다.\n\n' +
+      '"가격"이라고 보내 주시면 바로 확인해 드릴게요 :)';
+  }
+
+  function buildBooking(d){
+    return '📅 예약 문의 양식\n\n' +
+      '아래 내용을 복사해서 보내 주시면 바로 확인해 드려요.\n\n' +
+      '1. 성함\n' +
+      '2. 연락처\n' +
+      '3. 원하시는 시술 (예: ' + d.main + ')\n' +
+      '4. 희망 날짜 · 시간 1\n' +
+      '5. 희망 날짜 · 시간 2\n' +
+      '6. 처음 방문이신가요? (처음 / 재방문)\n\n' +
+      '확인 후 순서대로 확정 안내드립니다. 예약금이 있는 경우 함께 안내드려요.';
+  }
+
+  function buildPlace(d){
+    return '📍 위치 · 주차 안내\n\n' +
+      d.region + '\n' +
+      '지도 앱에서 \'' + d.name + '\'' + part(d.name, '을', '를') + ' 검색해 주세요.\n\n' +
+      '🚗 주차 · ' + parkingDetail(d) + '\n' +
+      '🚪 입구 · 건물 안에서 못 찾으시면 이 채널로 연락 주세요. 사진으로 안내드립니다.\n\n' +
+      '예약 후 방문해 주세요 :)';
+  }
+
+  function buildPrep(d){
+    var lines = [];
+    d.treats.forEach(function(t){
+      if (PREP[t]) lines.push('· ' + t + ' — ' + PREP[t].before);
+    });
+    if (!lines.length) lines.push('· 시술 전날 과음과 수면 부족은 피해 주세요.');
+    return '⚠️ 시술 전 주의사항\n\n' +
+      lines.join('\n') + '\n\n' +
+      '공통\n' +
+      '· 피부 트러블, 임신 · 수유 중이거나 복용 중인 약이 있으면 예약 전에 알려 주세요.\n' +
+      '· 시술 당일은 되도록 화장을 지우고 와 주세요.\n' +
+      '· 예약 시간 10분 전에 도착하시면 상담까지 여유롭게 진행됩니다.\n\n' +
+      '궁금한 점은 편하게 문의 주세요 :)';
+  }
+
+  function buildNoshow(d){
+    return '📌 ' + d.name + ' 예약 · 노쇼 규정 안내\n\n' +
+      '예약금\n' +
+      '· 예약 확정을 위해 예약금 [금액]을 받고 있습니다.\n' +
+      '· 예약금은 시술 당일 결제 금액에서 차감됩니다.\n' +
+      '· 입금 확인 후 예약이 확정됩니다.\n\n' +
+      '변경 · 취소\n' +
+      '· 시술 2일 전까지 · 무료 변경 및 취소\n' +
+      '· 시술 1일 전 · 예약금 환불 [50%] 또는 1회 변경\n' +
+      '· 당일 변경 · 취소 · 노쇼 · 예약금 환불 불가\n\n' +
+      '늦으실 경우\n' +
+      '· 10분 이상 늦으면 시술 시간이 줄거나 예약이 어려울 수 있어요. 미리 연락 주시면 최대한 조정해 드립니다.\n\n' +
+      '서로의 시간을 지키기 위한 안내입니다. 양해 부탁드려요.';
+  }
+
+  function buildAftercare(d){
+    var lines = [];
+    d.treats.forEach(function(t){
+      if (PREP[t]) lines.push('· ' + t + ' — ' + PREP[t].after);
+    });
+    if (!lines.length) lines.push('· 시술 후 2~3일은 사우나 · 음주 · 과한 운동을 피해 주세요.');
+    return '🌿 시술 후 홈케어 안내\n\n' +
+      lines.join('\n') + '\n\n' +
+      '공통\n' +
+      '· 시술 후 2~3일은 사우나 · 음주 · 과한 운동을 피해 주세요.\n' +
+      '· 이상이 느껴지면 직접 관리하지 말고 샵으로 먼저 연락 주세요.\n' +
+      '· 유지 기간이 지나기 전에 방문하시면 더 오래 유지됩니다.\n\n' +
+      '궁금한 점은 언제든 이 채널로 문의 주세요 :)';
+  }
+
+  /* ── render ──────────────────────────────────── */
+  function cardHTML(id, kick, title, text, opt){
+    opt = opt || {};
+    TEXTS[id] = text;
+    var locked = opt.locked && !state.unlocked;
+    var hint = opt.hint ? '<p class="card-hint">' + esc(opt.hint) + '</p>' : '';
+    return '<article class="cc">' +
+      '<div class="cc-head">' +
+        '<span class="kick' + (opt.rose ? ' rose' : '') + '">' + esc(kick) + '</span>' +
+        '<button type="button" class="copy-btn' + (locked ? ' islocked' : '') + '" data-copy="' + id + '"' + (locked ? ' data-locked="1"' : '') + '>' +
+          (locked ? '🔒 잠김' : '복사') +
+        '</button>' +
+      '</div>' +
+      '<h3>' + esc(title) + '</h3>' +
+      '<div class="copytext' + (locked ? ' blurred' : '') + '">' + esc(text) + '</div>' +
+      (locked ? '<div class="lock-note"><span class="lk">🔒</span> 이용권 코드를 입력하면 전체 문구가 열립니다</div>' : '') +
+      hint +
+    '</article>';
+  }
+
+  function splitCardHTML(kick, title, blocks){
+    var body = blocks.map(function(b){
+      TEXTS[b.id] = b.text;
+      var locked = b.locked && !state.unlocked;
+      return '<div class="block">' +
+        '<div class="block-head"><span>' + esc(b.label) + '</span>' +
+          '<button type="button" class="copy-btn' + (locked ? ' islocked' : '') + '" data-copy="' + b.id + '"' + (locked ? ' data-locked="1"' : '') + '>' +
+            (locked ? '🔒 잠김' : '복사') + '</button>' +
+        '</div>' +
+        '<div class="copytext sm' + (locked ? ' blurred' : '') + '">' + esc(b.text) + '</div>' +
+        (locked ? '<div class="lock-note"><span class="lk">🔒</span> 이용권 코드를 입력하면 열립니다</div>' : '') +
+      '</div>';
+    }).join('');
+    return '<article class="cc">' +
+      '<div class="cc-head"><span class="kick">' + esc(kick) + '</span></div>' +
+      '<h3>' + esc(title) + '</h3>' + body +
+    '</article>';
+  }
+
+  function unlockHTML(panel){
+    return '<div class="unlock" data-panel="' + panel + '">' +
+      '<div class="em">🔒</div>' +
+      '<h3>전체 세팅팩 잠금 해제</h3>' +
+      '<p>카카오챗봇 자동응답 4종 · 노쇼 규정 · 홈케어 공지까지<br>한 번에 복사해서 쓰실 수 있어요.</p>' +
+      '<div class="row">' +
+        '<input type="text" class="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="이용권 코드 입력">' +
+        '<button type="button" class="unlock-btn">잠금 해제</button>' +
+      '</div>' +
+      '<p class="err">코드가 맞지 않아요. 다시 확인해 주세요.</p>' +
+      '<p class="testhint">테스트 코드 <b>SALON2026</b></p>' +
+    '</div>';
+  }
+
+  function checklistHTML(){
+    var done = CHECK_ITEMS.filter(function(_, i){ return state.check[i]; }).length;
+    var pct = Math.round(done / CHECK_ITEMS.length * 100);
+    var items = CHECK_ITEMS.map(function(it, i){
+      var on = !!state.check[i];
+      return '<label class="cl">' +
+        '<input type="checkbox" data-check="' + i + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="box"></span>' +
+        '<span class="body"><b>' + esc(it.t) + '</b><span>' + it.d + '</span></span>' +
+      '</label>';
+    }).join('');
+    return '<article class="cc">' +
+      '<div class="cc-head"><span class="kick rose">오픈 순서</span></div>' +
+      '<h3>오픈 체크리스트</h3>' +
+      '<div class="progress"><span class="bar"><i style="width:' + pct + '%"></i></span><span class="n">' + done + ' / ' + CHECK_ITEMS.length + '</span></div>' +
+      items +
+      '<p class="cl-note">체크 상태는 이 기기 브라우저에 저장돼요. 앱을 닫아도 그대로 남습니다.</p>' +
+    '</article>';
+  }
+
+  function tabBadge(kind){
+    if (state.unlocked) return '';
+    if (kind === 'part') return '<span class="tb part">일부</span>';
+    if (kind === 'lock') return '<span class="tb lock">🔒</span>';
+    return '';
+  }
+
+  function render(){
+    var d = getData();
+    var TABS = [
+      { id:'naver', ico:'📍', label:'플레이스', kind:'free' },
+      { id:'kakao', ico:'💬', label:'카카오', kind:'part' },
+      { id:'noshow', ico:'📌', label:'노쇼', kind:'lock' },
+      { id:'check', ico:'✅', label:'체크', kind:'free' }
+    ];
+
+    $('summary').innerHTML = '<b>' + esc(d.name) + '</b> · ' + esc(d.regionFirst) + ' · ' + esc(d.treatList) +
+      '<br>' + (state.unlocked
+        ? '세팅팩이 열렸어요. 카드마다 <b>복사</b>를 눌러 그대로 붙여넣으면 됩니다.'
+        : '네이버 플레이스와 체크리스트는 무료, 챗봇·노쇼 문구는 <span class="warn">이용권 코드</span>로 열립니다.');
+
+    $('tabs').innerHTML = TABS.map(function(t){
+      return '<button type="button" role="tab" class="tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '" aria-selected="' + (state.tab === t.id) + '">' +
+        '<span>' + t.ico + '</span>' + t.label + tabBadge(t.kind) + '</button>';
+    }).join('');
+
+    var panels = {};
+
+    panels.naver =
+      '<p class="panel-intro"><b>네이버 플레이스에 그대로 붙여넣는 문구</b>예요. 소개글은 질문형 소제목으로 나눠 검색과 AI 답변에 잘 걸리게 만들었어요.</p>' +
+      cardHTML('intro', '① 소개글', '검색에 잘 걸리는 소개글', buildIntro(d), { hint:'네이버 플레이스 > 소개글에 붙여넣고, 가격 · 영업시간만 샵 기준으로 고쳐 주세요.' }) +
+      cardHTML('dir', '② 오시는 길', '오시는 길 & 주차 안내', buildDirections(d)) +
+      splitCardHTML('③ 예약 안내', '예약 확정 & 방문 전날 리마인드', [
+        { id:'confirm', label:'A · 예약 확정 문자', text: buildConfirm(d) },
+        { id:'remind',  label:'B · 방문 전날 리마인드', text: buildRemind(d) }
+      ]);
+
+    var kakao = '';
+    if (!state.unlocked) kakao += unlockHTML('kakao');
+    kakao += '<p class="panel-intro"><b>카카오채널 챗봇에 넣는 자동응답</b>이에요. 웰컴 인사말은 무료로 공개, 나머지 4종은 세팅팩을 열면 복사할 수 있어요.</p>' +
+      cardHTML('welcome', '① 웰컴', '웰컴 인사말 (무료 공개)', buildWelcome(d), { hint:'채널 > 챗봇 > 기본 인사말에 넣으세요.' }) +
+      cardHTML('price', '② 가격', '가격 안내 자동응답', buildPrice(d), { locked:true }) +
+      cardHTML('booking', '③ 예약', '예약 양식 자동응답', buildBooking(d), { locked:true }) +
+      cardHTML('place', '④ 위치·주차', '위치 · 주차 자동응답', buildPlace(d), { locked:true }) +
+      cardHTML('prep', '⑤ 주의사항', '시술 전 주의사항 자동응답', buildPrep(d), { locked:true });
+    panels.kakao = kakao;
+
+    var noshow = '';
+    if (!state.unlocked) noshow += unlockHTML('noshow');
+    noshow += '<p class="panel-intro"><b>노쇼를 막아 주는 규정 문구</b>와 시술 후 안내 멘트예요. 대괄호 숫자만 샵 기준으로 바꾸면 바로 공지할 수 있어요.</p>' +
+      cardHTML('noshow', '① 규정', '예약금 · 노쇼 · 당일 변경 규정', buildNoshow(d), { locked:true, hint:'대괄호 [금액] · [50%]는 샵 기준으로 바꿔 주세요.' }) +
+      cardHTML('after', '② 홈케어', '시술 직후 홈케어 & 유지기간 안내', buildAftercare(d), { locked:true });
+    panels.noshow = noshow;
+
+    panels.check =
+      '<p class="panel-intro">오픈 전에 <b>이 순서대로</b>만 하면 기본 세팅은 끝나요. 끝낸 항목은 체크해 두세요.</p>' +
+      checklistHTML();
+
+    $('panels').innerHTML = TABS.map(function(t){
+      return '<div class="panel' + (state.tab === t.id ? ' on' : '') + '" data-panel="' + t.id + '">' + panels[t.id] + '</div>';
+    }).join('');
+  }
+
+  /* ── actions ─────────────────────────────────── */
+  var toastTimer;
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2100);
+  }
+
+  function legacyCopy(text){
+    return new Promise(function(res){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      ta.remove(); res();
+    });
+  }
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).catch(function(){ return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+
+  function fillSample(){
+    $('shopName').value = SAMPLE.name;
+    $('region').value = SAMPLE.region;
+    $('price').value = SAMPLE.price;
+    $('booking').value = SAMPLE.booking;
+    $('treatCustom').value = '';
+    $('strengthCustom').value = '';
+    state.treat = SAMPLE.treat.slice();
+    state.strength = SAMPLE.strength.slice();
+    syncChips();
+    saveForm();
+    generate(true);
+  }
+
+  function generate(fromSample){
+    state.generated = true;
+    saveForm();
+    render();
+    $('results').classList.add('on');
+    setTimeout(function(){
+      $('results').scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 40);
+    toast(fromSample ? '여니뷰티 예시로 문구를 만들었어요 ✨' : '세팅 문구를 만들었어요 ✨');
+  }
+
+  function unlock(panelEl){
+    var wrap = panelEl || document.querySelector('.unlock');
+    if (!wrap) return;
+    var input = wrap.querySelector('input.code');
+    var err = wrap.querySelector('.err');
+    var code = (input.value || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (code === TEST_CODE){
+      state.unlocked = true;
+      try{ localStorage.setItem(LS.unlock, '1'); }catch(e){}
+      render();
+      toast('전체 세팅팩이 열렸어요 🎉 이제 모두 복사할 수 있어요');
+    } else {
+      if (err){ err.classList.add('on'); }
+      input.focus();
+      toast('코드를 다시 확인해 주세요');
+    }
+  }
+
+  /* ── events ──────────────────────────────────── */
+  document.addEventListener('click', function(e){
+    var chip = e.target.closest('[data-chip]');
+    if (chip){
+      var kind = chip.getAttribute('data-chip'), v = chip.getAttribute('data-v');
+      var arr = kind === 'treat' ? state.treat : state.strength;
+      var i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i,1); else arr.push(v);
+      syncChips(); saveForm();
+      if (state.generated) render();
+      return;
+    }
+
+    var tab = e.target.closest('[data-tab]');
+    if (tab){
+      state.tab = tab.getAttribute('data-tab');
+      render();
+      return;
+    }
+
+    var cp = e.target.closest('[data-copy]');
+    if (cp){
+      var id = cp.getAttribute('data-copy');
+      if (cp.getAttribute('data-locked') === '1'){
+        toast('이용권 코드를 입력하면 복사할 수 있어요 🔒');
+        return;
+      }
+      var text = TEXTS[id] || '';
+      copyText(text).then(function(){
+        cp.classList.add('done');
+        cp.textContent = '복사됨 ✓';
+        setTimeout(function(){ cp.classList.remove('done'); cp.textContent = '복사'; }, 1700);
+        toast('복사했어요. 붙여넣기만 하면 됩니다 ✨');
+      });
+      return;
+    }
+
+    var ub = e.target.closest('.unlock-btn');
+    if (ub){
+      unlock(ub.closest('.unlock'));
+      return;
+    }
+
+    var eb = e.target.closest('#editBtn');
+    if (eb){
+      document.querySelector('.form-card').scrollIntoView({ behavior:'smooth', block:'start' });
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.matches('.unlock input.code')){
+      e.preventDefault();
+      unlock(e.target.closest('.unlock'));
+    }
+  });
+
+  document.addEventListener('change', function(e){
+    var cb = e.target.closest('[data-check]');
+    if (cb){
+      var i = cb.getAttribute('data-check');
+      if (cb.checked) state.check[i] = true; else delete state.check[i];
+      saveCheck();
+      render();
+      toast(cb.checked ? '체크했어요 ✓' : '체크를 해제했어요');
+    }
+  });
+
+  var inputTimer;
+  ['shopName','region','price','booking','treatCustom','strengthCustom'].forEach(function(id){
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', function(){
+      clearTimeout(inputTimer);
+      inputTimer = setTimeout(function(){
+        saveForm();
+        if (state.generated) render();
+      }, 260);
+    });
+  });
+
+  $('sampleBtn').addEventListener('click', fillSample);
+  $('generateBtn').addEventListener('click', function(){ generate(false); });
+
+  /* ── init ────────────────────────────────────── */
+  buildChips();
+  load();
+  syncChips();
+  render();
+})();
+</script>
+</body>
+</html>
