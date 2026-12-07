@@ -135,7 +135,7 @@ input[type=text]:focus{border-color:rgba(139,124,246,.75);background:#fff;box-sh
 .summary b{color:var(--lav-d)}
 .summary .warn{color:var(--amber);font-weight:800}
 
-.tabs{display:flex;gap:5px;padding:4px;background:#F4EEE9;border-radius:15px;margin-bottom:14px;overflow-x:auto;
+.tabs{display:flex;gap:5px;padding:4px;scroll-margin-top:64px;background:#F4EEE9;border-radius:15px;margin-bottom:14px;overflow-x:auto;
   scrollbar-width:none;-ms-overflow-style:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 0 auto;min-width:0;border:0;background:transparent;color:var(--ink2);border-radius:11px;
@@ -906,6 +906,10 @@ input[type=text]:focus{border-color:rgba(139,124,246,.75);background:#fff;box-sh
     var tab = e.target.closest('[data-tab]');
     if (tab){
       setTab(tab.getAttribute('data-tab'));
+      var bar = $('tabs').getBoundingClientRect();
+      if (bar.top < 60 || bar.top > window.innerHeight - 140){
+        $('tabs').scrollIntoView({ behavior:'smooth', block:'start' });
+      }
       return;
     }
 
