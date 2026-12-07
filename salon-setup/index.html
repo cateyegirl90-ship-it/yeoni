@@ -751,6 +751,18 @@ input[type=text]:focus{border-color:rgba(139,124,246,.75);background:#fff;box-sh
     return '';
   }
 
+  function setTab(id){
+    state.tab = id;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function(t){
+      var on = t.getAttribute('data-tab') === id;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'), function(pnl){
+      pnl.classList.toggle('on', pnl.getAttribute('data-panel') === id);
+    });
+  }
+
   function render(){
     var d = getData();
     var TABS = [
@@ -893,8 +905,7 @@ input[type=text]:focus{border-color:rgba(139,124,246,.75);background:#fff;box-sh
 
     var tab = e.target.closest('[data-tab]');
     if (tab){
-      state.tab = tab.getAttribute('data-tab');
-      render();
+      setTab(tab.getAttribute('data-tab'));
       return;
     }
 
@@ -941,7 +952,14 @@ input[type=text]:focus{border-color:rgba(139,124,246,.75);background:#fff;box-sh
       var i = cb.getAttribute('data-check');
       if (cb.checked) state.check[i] = true; else delete state.check[i];
       saveCheck();
-      render();
+      var card = cb.closest('.cc');
+      var done = Object.keys(state.check).length;
+      var pct = Math.round(done / CHECK_ITEMS.length * 100);
+      if (card){
+        var bar = card.querySelector('.bar i'), n = card.querySelector('.progress .n');
+        if (bar) bar.style.width = pct + '%';
+        if (n) n.textContent = done + ' / ' + CHECK_ITEMS.length;
+      }
       toast(cb.checked ? '체크했어요 ✓' : '체크를 해제했어요');
     }
   });
