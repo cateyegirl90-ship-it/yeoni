@@ -211,9 +211,9 @@ input[type=text]:focus{border-color:rgba(139,124,246,.75);background:#fff;box-sh
 .cl input{position:absolute;opacity:0;width:0;height:0}
 .cl .box{flex:0 0 auto;width:21px;height:21px;border-radius:7px;border:1.8px solid #DED3E6;background:#fff;
   display:grid;place-items:center;margin-top:1px;transition:all .15s}
-.cl .box::after{content:"✓";font-size:12px;font-weight:900;color:#fff;opacity:0;transform:scale(.6);transition:all .15s}
+.cl .box::after{content:"";font-size:12px;font-weight:900;color:#fff;opacity:0;transform:scale(.6);transition:all .15s}
 .cl input:checked + .box{background:linear-gradient(140deg,var(--lav),var(--rose));border-color:transparent}
-.cl input:checked + .box::after{opacity:1;transform:none}
+.cl input:checked + .box::after{content:"✓";opacity:1;transform:none}
 .cl .body{flex:1;min-width:0}
 .cl .body b{display:block;font-size:13.2px;font-weight:800;letter-spacing:-.01em;transition:color .15s}
 .cl .body span{display:block;font-size:11.4px;color:var(--muted);margin-top:1px;line-height:1.55}
