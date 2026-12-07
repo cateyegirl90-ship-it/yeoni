@@ -304,7 +304,7 @@
   }
   .tabbar .inner{
     pointer-events:auto;width:100%;max-width:406px;padding:6px;
-    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1px;
     background:#fff;border-radius:21px;
     box-shadow:0 -2px 10px -8px rgba(74,58,42,.5), 0 6px 22px -14px rgba(74,58,42,.55);
   }
@@ -317,6 +317,7 @@
   .tab .ic{font-size:15px;line-height:1.15}
   .tab.on{background:#EDF1F6;color:#6D7F94}
   .tab[data-tab="sources"].on{background:#EFEAF4;color:#6A5573}
+  .tab[data-tab="hub"].on{background:#FCF7EA;color:#96702A}
   .tab:active{transform:scale(.98)}
 
   /* 상세 시트 */
@@ -476,6 +477,99 @@
   }
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
+  /* ══ 허브 (도구·연동) ══════════════════════════════ */
+  .launch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 0 2px}
+  .lch{
+    display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left;
+    padding:9px 10px 10px;border-radius:14px;background:#F8F5F0;
+    transition:transform .16s,filter .16s;
+  }
+  .lch:active{transform:scale(.98);filter:brightness(.98)}
+  .lch .em{font-size:14px;line-height:1.2}
+  .lch b{margin-top:1px;font-size:11px;font-weight:800;letter-spacing:-.045em;color:#2E2724;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lch i{font-style:normal;font-size:9px;font-weight:600;color:#A79D91;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lch.pink{background:linear-gradient(180deg,#FDF6F8 0%,#FBEBF1 100%)}
+  .lch.blue{background:linear-gradient(180deg,#F5F8FC 0%,#EAF1FA 100%)}
+  .lch.green{background:linear-gradient(180deg,#F5FAF6 0%,#E8F3EC 100%)}
+  .lch.gold{background:linear-gradient(180deg,#FCF7EA 0%,#F8EED8 100%)}
+  .lch.on{box-shadow:inset 0 0 0 1.4px rgba(92,143,110,.55)}
+
+  .hub-in{display:flex;gap:6px;margin-top:9px}
+  .hub-in input{
+    flex:1;min-width:0;height:38px;padding:0 12px;border-radius:12px;
+    background:#F8F5F0;font-size:11.5px;font-weight:600;letter-spacing:-.02em;
+  }
+  .hub-in input:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 1.5px #DCE7DF}
+  .hub-in input::placeholder{color:#B4ABA0;font-weight:500}
+  .hub-in button{
+    flex:none;height:38px;padding:0 14px;border-radius:12px;
+    background:#5C8F6E;color:#fff;font-size:11px;font-weight:800;letter-spacing:-.03em;
+    box-shadow:0 6px 14px -10px rgba(92,143,110,.95);
+  }
+  .hub-in button:active{transform:scale(.97)}
+
+  .hub-note{margin-top:8px;font-size:9px;font-weight:500;line-height:1.6;color:#B4ABA0;letter-spacing:-.01em;word-break:keep-all}
+  .hub-note b{font-weight:800;color:#8C8276}
+
+  .tpl{display:flex;align-items:center;gap:9px;padding:10px 0}
+  .tpl + .tpl{border-top:1px solid #F5F0E8}
+  .tpl-b{flex:1;min-width:0;text-align:left}
+  .tpl-b:active{opacity:.6}
+  .tpl-t{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.04em;color:#2E2724;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tpl-p{margin-top:3px;font-size:10px;font-weight:500;line-height:1.52;color:#918879;letter-spacing:-.02em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+  .tpl-a{flex:none;display:flex;align-items:center;gap:4px}
+  .tpl-c{height:29px;padding:0 10px;border-radius:10px;background:#FDF6F8;color:#B4557E;font-size:10px;font-weight:800;letter-spacing:-.02em;box-shadow:inset 0 0 0 1px #F6DCE6;white-space:nowrap}
+  .tpl-c:active{background:#FBEBF1}
+  .tpl-x{width:29px;height:29px;border-radius:10px;background:#F4F1EB;color:#A79D91;font-size:11px;font-weight:800;display:grid;place-items:center}
+  .tpl-x.arm{background:#FBE8E8;color:#C0486F}
+  .tpl-mine{display:inline-block;margin-left:4px;padding:1px 4px;border-radius:4px;background:#F1F3F7;color:#7C8A9C;font-size:8px;font-weight:800;letter-spacing:0;vertical-align:1px}
+
+  .hub-add{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    width:100%;height:35px;margin-top:6px;border-radius:11px;
+    background:#FBFAF7;box-shadow:inset 0 0 0 1px #F1ECE4;
+    font-size:10.5px;font-weight:800;color:#8C8276;letter-spacing:-.03em;
+  }
+  .hub-add:active{background:#F5F1E9}
+  .hub-form{margin-top:9px;padding:10px;border-radius:13px;background:#FBFAF7;box-shadow:inset 0 0 0 1px #F1ECE4}
+  .hub-form[hidden]{display:none}
+
+  .hub-field{
+    display:block;width:100%;padding:10px 12px;border-radius:12px;
+    background:#F8F5F0;font-size:11.5px;font-weight:600;line-height:1.55;letter-spacing:-.02em;
+  }
+  .hub-field:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 1.5px #E6DEEF}
+  .hub-field::placeholder{color:#B4ABA0;font-weight:500}
+  textarea.hub-field{min-height:64px;resize:vertical;font-weight:500}
+  .hub-lab{display:block;margin:9px 0 5px 2px;font-size:9px;font-weight:800;color:#B4ABA0;letter-spacing:.02em}
+  .hub-lab:first-child{margin-top:0}
+
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:9px 0 11px;padding:4px;background:#F4F1EB;border-radius:13px}
+  .seg-b{height:31px;border-radius:10px;font-size:10.5px;font-weight:800;letter-spacing:-.03em;color:#8C8276;transition:background .16s,color .16s,box-shadow .16s}
+  .seg-b.on{background:#fff;color:#2E2724;box-shadow:0 2px 6px -4px rgba(74,58,42,.55)}
+
+  .hub-cta{
+    width:100%;height:40px;margin-top:11px;border-radius:13px;
+    background:#A87B35;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.03em;
+    box-shadow:0 8px 16px -12px rgba(168,123,53,.9);
+  }
+  .hub-cta:active{transform:scale(.985);filter:brightness(.97)}
+
+  .hub-out{margin-top:10px;padding:11px 11px 10px;border-radius:14px;background:#FBFAF7;box-shadow:inset 0 0 0 1px #F1ECE4}
+  .hub-out[hidden]{display:none}
+  .hub-out-h{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;color:#8C8276;letter-spacing:-.01em}
+  .hub-out-h button{
+    margin-left:auto;flex:none;height:27px;padding:0 10px;border-radius:9px;
+    background:#fff;box-shadow:inset 0 0 0 1px #E6DEEF;color:#6A5573;
+    font-size:9.5px;font-weight:800;letter-spacing:-.02em;
+  }
+  .hub-out-h button:active{background:#F6F1FA}
+  .hub-out pre{
+    margin-top:7px;max-height:170px;overflow:auto;-webkit-overflow-scrolling:touch;
+    font:inherit;font-size:10px;font-weight:500;line-height:1.66;letter-spacing:-.02em;
+    color:#5C554E;white-space:pre-wrap;word-break:break-word;
+  }
+
   @media (max-width:359px){
     .tb-title{font-size:15px}
     .tile .name{font-size:10.5px}
@@ -618,6 +712,64 @@
       <p class="foot">체크는 이 기기 브라우저에 저장돼요</p>
     </section>
 
+    <!-- 허브 -->
+    <section class="panel" id="panel-hub" aria-label="허브">
+      <div class="src-lead">
+        <span class="n" aria-hidden="true">🧰</span>
+        <p><b>도구 열기 · 카톡 문구 · 작업 지시를 한 곳에.</b><br>복사한 문구와 저장한 설정은 이 기기에만 남아요.</p>
+      </div>
+
+      <div class="blk">
+        <div class="blk-h"><span class="t">🚀 앱 런처</span><span class="c">한 번에 열기</span></div>
+        <div class="launch">
+          <a class="lch pink" href="./reels-studio/"><span class="em" aria-hidden="true">🎬</span><b>릴스 스튜디오</b><i>캡컷 없이 릴스 편집</i></a>
+          <a class="lch gold" href="./salon-setup/"><span class="em" aria-hidden="true">🧾</span><b>오픈 세팅 생성기</b><i>초보 원장님 세팅</i></a>
+          <a class="lch blue" href="https://cateyegirl90-ship-it.github.io/consent/" target="_blank" rel="noopener"><span class="em" aria-hidden="true">📝</span><b>시술 동의서</b><i>무료 배포용</i></a>
+          <button class="lch green" type="button" id="sheetOpen"><span class="em" aria-hidden="true">📋</span><b>내 작업함</b><i id="sheetState">주소 저장 필요</i></button>
+        </div>
+        <div class="hub-in">
+          <input id="sheetUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="작업함 시트 주소를 붙여넣기" aria-label="작업함 시트 주소">
+          <button type="button" id="sheetSave">저장</button>
+        </div>
+        <p class="hub-note">시트 주소는 <b>이 기기 브라우저(localStorage)에만</b> 저장되고 공개 페이지에는 남지 않아요.</p>
+      </div>
+
+      <div class="blk">
+        <div class="blk-h"><span class="t">💬 카톡·고객 응대 복붙함</span><span class="c" id="tplCount">5개</span></div>
+        <div id="tplList"></div>
+        <button class="hub-add" type="button" id="tplAddBtn" aria-expanded="false">＋ 나만의 문구 추가</button>
+        <form class="hub-form" id="tplForm" hidden>
+          <label class="hub-lab" for="tplTitle">제목</label>
+          <input class="hub-field" id="tplTitle" type="text" maxlength="24" placeholder="예: 재방문 감사 인사">
+          <label class="hub-lab" for="tplBody">보낼 문구</label>
+          <textarea class="hub-field" id="tplBody" rows="4" placeholder="카톡에 그대로 보낼 내용을 적어 주세요"></textarea>
+          <button class="hub-cta" type="submit">이 기기에 저장</button>
+        </form>
+      </div>
+
+      <div class="blk">
+        <div class="blk-h"><span class="t">⚡ 피클·PC 작업 지시</span><span class="c">복붙용</span></div>
+        <div class="seg" id="taskTarget" role="radiogroup" aria-label="작업 대상">
+          <button class="seg-b on" type="button" role="radio" aria-checked="true" data-t="pikle">피클</button>
+          <button class="seg-b" type="button" role="radio" aria-checked="false" data-t="pc">내 윈도우 PC</button>
+          <button class="seg-b" type="button" role="radio" aria-checked="false" data-t="claude">클로드 코드</button>
+        </div>
+        <p class="hub-note" id="taskHint">피클이 시트 작업함에서 5분 안에 확인해요 · 조회·정리·초안 위주</p>
+        <label class="hub-lab" for="taskTitle">작업 제목</label>
+        <input class="hub-field" id="taskTitle" type="text" placeholder="예: 스마트스토어 상세페이지 3번 문구 수정">
+        <label class="hub-lab" for="taskBody">상세 내용</label>
+        <textarea class="hub-field" id="taskBody" rows="3" placeholder="예: '즉시 다운로드' 문구를 '구매 후 바로 사용'으로 바꾸고 미리보기 캡처까지 떠 줘"></textarea>
+        <button class="hub-cta" type="button" id="taskGen">지시문 만들기</button>
+        <div class="hub-out" id="taskOut" hidden>
+          <div class="hub-out-h"><span id="taskOutLabel">시트에 붙여넣을 한 줄</span><button type="button" id="taskCopy">복사</button></div>
+          <pre id="taskOutText"></pre>
+          <p class="hub-note" id="taskOutNote"></p>
+        </div>
+      </div>
+
+      <p class="foot">작업함 시트 주소·내 문구는 이 기기에만 저장돼요<br>공개 페이지에는 어떤 주소도 적히지 않아요</p>
+    </section>
+
   </div>
 
   <nav class="tabbar" aria-label="탭">
@@ -626,6 +778,7 @@
       <button class="tab" type="button" data-tab="sources" aria-selected="false"><span class="ic">🗂</span>소재함</button>
       <button class="tab" type="button" data-tab="schedule" aria-selected="false"><span class="ic">📅</span>일정</button>
       <button class="tab" type="button" data-tab="check" aria-selected="false"><span class="ic">✅</span>체크</button>
+      <button class="tab" type="button" data-tab="hub" aria-selected="false"><span class="ic">🧰</span>허브</button>
     </div>
   </nav>
 </div>
@@ -1497,15 +1650,17 @@ function toast(msg){
   clearTimeout(toast._t);
   toast._t = setTimeout(()=>t.classList.remove("on"), 1700);
 }
-function copyText(text){
+function copyText(text, okMsg){
+  const msg = okMsg || "지시문을 복사했어요";
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(
-      ()=>toast("지시문을 복사했어요"),
-      ()=>legacyCopy(text)
+      ()=>toast(msg),
+      ()=>legacyCopy(text, msg)
     );
-  } else legacyCopy(text);
+  } else legacyCopy(text, msg);
 }
-function legacyCopy(text){
+function legacyCopy(text, okMsg){
+  const msg = okMsg || "지시문을 복사했어요";
   const ta = document.createElement("textarea");
   ta.value = text;
   ta.setAttribute("readonly", "");
@@ -1516,8 +1671,257 @@ function legacyCopy(text){
   let ok = false;
   try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
   document.body.removeChild(ta);
-  toast(ok ? "지시문을 복사했어요" : "복사가 안 됐어요. 다시 눌러 주세요");
+  toast(ok ? msg : "복사가 안 됐어요. 다시 눌러 주세요");
 }
+
+/* ── 허브(도구·연동) ─────────────────────────────────── */
+const SHEET_KEY = "yeoni.hub.sheet.v1";
+const TPL_KEY = "yeoni.hub.tpl.v1";
+const CONSENT_URL = "https://cateyegirl90-ship-it.github.io/consent/";
+
+/* 기본 응대 문구 5종 */
+const HUB_TPL = [
+  { id:"t1", title:"예약 확정 안내",
+    body:"{이름}님, 여니뷰티입니다 :)\n\n{날짜} {시간} {시술} 예약 확정되었어요.\n\n오시는 길·준비물 궁금하신 점 있으시면 편하게 말씀해 주세요.\n시술 전날 저녁에 다시 한 번 안내드릴게요." },
+  { id:"t2", title:"노쇼·지각 안내",
+    body:"{이름}님, 여니뷰티입니다.\n{날짜} {시간} 예약 시간이 지나 연락드려요.\n\n예약 시간을 10분 넘기시면 다음 예약과 겹쳐 시술이 어려울 수 있어요.\n지금 출발하셨다면 도착 예정 시간만 알려 주세요. 가능한 시간으로 조정해 드릴게요.\n\n다음에는 편하게 오실 수 있도록 미리 알려 주시면 감사하겠습니다." },
+  { id:"t3", title:"시술 전후 주의사항",
+    body:"{이름}님, 오늘 시술 잘 마무리되었어요 :)\n\n[시술 후 주의사항]\n· 안내드린 시간(6~24시간·시술별) 동안은 물에 닿지 않게 해 주세요\n· 3일 정도는 사우나·찜질방·수영장은 피해 주세요\n· 손으로 문지르거나 뜯지 마세요\n· 다음 날부터는 평소처럼 세안하셔도 돼요\n\n붓거나 따끔한 느낌, 궁금한 점 있으시면 언제든 카톡 주세요." },
+  { id:"t4", title:"BrowEdit 무료 데모 안내",
+    body:"{이름}님, 눈썹 디자인 미리 해보고 오세요 :)\n\n제가 직접 만든 BrowEdit에서 사진 위에 눈썹 디자인을 그려 볼 수 있어요. 무료 데모라 부담 없어요.\n\n무료 데모: browedit.app\n\n헤매시면 알려 주세요. 제가 같이 봐 드릴게요." },
+  { id:"t5", title:"동의서 작성 링크 안내",
+    body:"{이름}님, 시술 전 동의서 먼저 작성해 주세요 :)\n\n아래 링크에서 3분이면 끝나요.\n" + CONSENT_URL + "\n\n매장에서도 작성할 수 있지만, 미리 해두시면 대기 없이 바로 시작할 수 있어요." }
+];
+
+const tplListEl = document.getElementById("tplList");
+const tplCountEl = document.getElementById("tplCount");
+const tplFormEl = document.getElementById("tplForm");
+const tplTitleEl = document.getElementById("tplTitle");
+const tplBodyEl = document.getElementById("tplBody");
+const tplAddBtn = document.getElementById("tplAddBtn");
+const sheetInputEl = document.getElementById("sheetUrl");
+const sheetSaveEl = document.getElementById("sheetSave");
+const sheetOpenEl = document.getElementById("sheetOpen");
+const sheetStateEl = document.getElementById("sheetState");
+const taskTargetEl = document.getElementById("taskTarget");
+const taskHintEl = document.getElementById("taskHint");
+const taskTitleEl = document.getElementById("taskTitle");
+const taskBodyEl = document.getElementById("taskBody");
+const taskOutEl = document.getElementById("taskOut");
+const taskOutLabelEl = document.getElementById("taskOutLabel");
+const taskOutTextEl = document.getElementById("taskOutText");
+const taskOutNoteEl = document.getElementById("taskOutNote");
+
+function escAttr(t){
+  return escHtml(t).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function loadCustomTpls(){
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(TPL_KEY) || "[]") || []; } catch(e){ list = []; }
+  return Array.isArray(list) ? list.filter(t=>t && t.id && t.title && t.body) : [];
+}
+function saveCustomTpls(list){
+  try { localStorage.setItem(TPL_KEY, JSON.stringify(list)); } catch(e){}
+}
+function allTpls(){
+  return HUB_TPL.concat(loadCustomTpls().map(t=>({ id:t.id, title:t.title, body:t.body, mine:true })));
+}
+function findTpl(id){ return allTpls().find(t=>t.id === id); }
+
+function renderTpls(){
+  const list = allTpls();
+  tplCountEl.textContent = list.length + "개";
+  tplListEl.innerHTML = list.map(t=>(
+    '<div class="tpl">' +
+      '<button class="tpl-b" type="button" data-copy-tpl="' + escAttr(t.id) + '">' +
+        '<span class="tpl-t">' + escHtml(t.title) + (t.mine ? '<span class="tpl-mine">내 문구</span>' : '') + '</span>' +
+        '<span class="tpl-p">' + escHtml(t.body.replace(/\n/g, " ")) + '</span>' +
+      '</button>' +
+      '<span class="tpl-a">' +
+        '<button class="tpl-c" type="button" data-copy-tpl="' + escAttr(t.id) + '">복사</button>' +
+        (t.mine ? '<button class="tpl-x" type="button" data-del-tpl="' + escAttr(t.id) + '" aria-label="내 문구 삭제">✕</button>' : '') +
+      '</span>' +
+    '</div>'
+  )).join("");
+}
+
+tplListEl.addEventListener("click", e=>{
+  const copyBtn = e.target.closest("[data-copy-tpl]");
+  if (copyBtn){
+    const t = findTpl(copyBtn.dataset.copyTpl);
+    if (t) copyText(t.body, "복사했어요 · {이름}만 바꿔 보내세요");
+    return;
+  }
+  const delBtn = e.target.closest("[data-del-tpl]");
+  if (delBtn){
+    const id = delBtn.dataset.delTpl;
+    if (!delBtn.classList.contains("arm")){
+      delBtn.classList.add("arm");
+      delBtn.textContent = "삭제?";
+      clearTimeout(delBtn._t);
+      delBtn._t = setTimeout(()=>{
+        delBtn.classList.remove("arm");
+        delBtn.textContent = "✕";
+      }, 2600);
+      return;
+    }
+    saveCustomTpls(loadCustomTpls().filter(t=>t.id !== id));
+    renderTpls();
+    toast("내 문구에서 지웠어요");
+  }
+});
+
+tplAddBtn.addEventListener("click", ()=>{
+  const open = tplFormEl.hidden;
+  tplFormEl.hidden = !open;
+  tplAddBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  tplAddBtn.textContent = open ? "닫기" : "＋ 나만의 문구 추가";
+  if (open) tplTitleEl.focus();
+});
+
+tplFormEl.addEventListener("submit", e=>{
+  e.preventDefault();
+  const title = tplTitleEl.value.trim();
+  const body = tplBodyEl.value.trim();
+  if (!title){ toast("제목을 먼저 적어 주세요"); tplTitleEl.focus(); return; }
+  if (!body){ toast("보낼 문구를 적어 주세요"); tplBodyEl.focus(); return; }
+  const list = loadCustomTpls();
+  if (list.length >= 30){ toast("내 문구는 30개까지 저장돼요"); return; }
+  list.push({ id: "m" + Date.now(), title: title.slice(0, 24), body: body.slice(0, 800) });
+  saveCustomTpls(list);
+  tplTitleEl.value = "";
+  tplBodyEl.value = "";
+  tplFormEl.hidden = true;
+  tplAddBtn.setAttribute("aria-expanded", "false");
+  tplAddBtn.textContent = "＋ 나만의 문구 추가";
+  renderTpls();
+  toast("내 문구에 저장했어요");
+});
+
+/* 작업함 시트 주소 (이 기기에만 저장) */
+function loadSheetUrl(){ try { return localStorage.getItem(SHEET_KEY) || ""; } catch(e){ return ""; } }
+function normalizeSheetUrl(raw){
+  let u = (raw || "").trim();
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  const m = u.match(/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  return "https://docs.google.com/spreadsheets/d/" + m[1] + "/edit";
+}
+function renderSheetState(){
+  const u = loadSheetUrl();
+  sheetInputEl.value = u;
+  sheetOpenEl.classList.toggle("on", !!u);
+  sheetStateEl.textContent = u ? "저장됨 · 눌러서 열기" : "주소 저장 필요";
+}
+sheetSaveEl.addEventListener("click", ()=>{
+  const clean = normalizeSheetUrl(sheetInputEl.value);
+  if (clean === null){ toast("구글 시트 주소만 저장할 수 있어요"); sheetInputEl.focus(); return; }
+  try {
+    if (clean) localStorage.setItem(SHEET_KEY, clean);
+    else localStorage.removeItem(SHEET_KEY);
+  } catch(e){}
+  renderSheetState();
+  toast(clean ? "작업함 주소를 저장했어요" : "저장된 주소를 지웠어요");
+});
+sheetInputEl.addEventListener("keydown", e=>{
+  if (e.key === "Enter"){ e.preventDefault(); sheetSaveEl.click(); }
+});
+sheetOpenEl.addEventListener("click", ()=>{
+  const u = loadSheetUrl();
+  if (!u){
+    sheetInputEl.focus();
+    toast("먼저 작업함 시트 주소를 저장해 주세요");
+    return;
+  }
+  window.open(u, "_blank", "noopener");
+});
+
+/* 작업 지시 생성기 */
+let taskTarget = "pikle";
+const TASK_HINT = {
+  pikle: "피클이 시트 작업함에서 5분 안에 확인해요 · 조회·정리·초안 위주",
+  pc: "내 PC에서 실행해요 · PC 워커(start_yeoni_worker.bat)가 켜져 있어야 해요",
+  claude: "클로드 코드에 그대로 붙여넣는 프롬프트를 만들어요"
+};
+function pad2(n){ return String(n).padStart(2, "0"); }
+function stampNow(){
+  const d = new Date();
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " +
+    pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+}
+taskTargetEl.addEventListener("click", e=>{
+  const b = e.target.closest("[data-t]");
+  if (!b) return;
+  taskTarget = b.dataset.t;
+  [...taskTargetEl.querySelectorAll("[data-t]")].forEach(x=>{
+    const on = x.dataset.t === taskTarget;
+    x.classList.toggle("on", on);
+    x.setAttribute("aria-checked", on ? "true" : "false");
+  });
+  taskHintEl.textContent = TASK_HINT[taskTarget] || "";
+});
+function buildTaskText(){
+  const title = taskTitleEl.value.trim();
+  const body = taskBodyEl.value.trim();
+  if (!title){
+    toast("작업 제목을 먼저 적어 주세요");
+    taskTitleEl.focus();
+    return null;
+  }
+  if (taskTarget === "claude"){
+    const lines = [
+      "# 여니뷰티 PC 작업 (클로드 코드)",
+      "작업: " + title
+    ];
+    if (body) lines.push("내용: " + body);
+    lines.push("");
+    lines.push("지시:");
+    lines.push("1) 작업 폴더에서 관련 파일을 먼저 찾아 읽고, 무엇을 바꿀지 한 줄로 요약한 뒤 진행해 줘.");
+    lines.push("2) 되돌리기 어려운 일(외부 발송·결제·삭제)은 실행 전에 나에게 확인을 받아 줘.");
+    lines.push("3) 끝나면 바뀐 파일 목록과 확인 방법을 3줄 이내로 정리해 줘.");
+    return {
+      label: "클로드 코드에 붙여넣을 프롬프트",
+      text: lines.join("\n"),
+      note: "PC에서 클로드 코드를 열고 작업 폴더를 연 다음 그대로 붙여넣으세요."
+    };
+  }
+  const flat = (title + (body ? " — " + body : "")).replace(/[\t\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim();
+  const isPC = taskTarget === "pc";
+  const status = isPC ? "pc_pending" : "pending";
+  const category = isPC ? "pc" : "pikle";
+  const stamp = stampNow();
+  return {
+    label: "시트 Tasks 새 행 첫 칸(Id)에 붙여넣기",
+    text: ["", flat, status, category, "", "", stamp, ""].join("\t"),
+    preview: [
+      "Id  (빈칸)",
+      "Task  " + flat,
+      "Status  " + status,
+      "Category  " + category,
+      "CreatedAt  " + stamp
+    ].join("\n"),
+    note: isPC
+      ? "Status가 pc_pending이면 피클은 그 행을 건드리지 않고 내 PC 워커만 처리해요."
+      : "Status가 pending이면 피클이 5분 안에 확인해 처리해요."
+  };
+}
+let taskOutRaw = "";
+function renderTask(){
+  const r = buildTaskText();
+  if (!r){ taskOutEl.hidden = true; taskOutRaw = ""; return; }
+  taskOutLabelEl.textContent = r.label;
+  taskOutTextEl.textContent = r.preview || r.text;
+  taskOutRaw = r.text;
+  taskOutNoteEl.textContent = r.note;
+  taskOutEl.hidden = false;
+}
+document.getElementById("taskGen").addEventListener("click", renderTask);
+document.getElementById("taskCopy").addEventListener("click", ()=>{
+  if (!taskOutRaw) renderTask();
+  if (taskOutRaw) copyText(taskOutRaw, "복사했어요");
+});
 
 /* ── 탭 ──────────────────────────────────────────────── */
 const tabBtns = [...document.querySelectorAll(".tab")];
@@ -1580,6 +1984,8 @@ loadSources();
 renderStrip();
 renderFilters();
 renderSources();
+renderTpls();
+renderSheetState();
 paintDots();
 
 let remembered = false;
