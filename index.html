@@ -523,6 +523,8 @@
   .tpl-x{width:29px;height:29px;border-radius:10px;background:#F4F1EB;color:#A79D91;font-size:11px;font-weight:800;display:grid;place-items:center}
   .tpl-x.arm{background:#FBE8E8;color:#C0486F}
   .tpl-mine{display:inline-block;margin-left:4px;padding:1px 4px;border-radius:4px;background:#F1F3F7;color:#7C8A9C;font-size:8px;font-weight:800;letter-spacing:0;vertical-align:1px}
+  .tpl-pc{height:29px;padding:0 8px;border-radius:10px;background:#F2F7F3;color:#4E7A5E;font-size:10px;font-weight:800;letter-spacing:-.03em;box-shadow:inset 0 0 0 1px #DCE9DF;white-space:nowrap}
+  .tpl-pc:active{background:#E7F1EA}
 
   .hub-add{
     display:flex;align-items:center;justify-content:center;gap:4px;
@@ -541,6 +543,12 @@
   .hub-field:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 1.5px #E6DEEF}
   .hub-field::placeholder{color:#B4ABA0;font-weight:500}
   textarea.hub-field{min-height:64px;resize:vertical;font-weight:500}
+  select.hub-field{
+    appearance:none;-webkit-appearance:none;height:38px;padding:0 34px 0 12px;cursor:pointer;
+    font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:#2E2724;
+    background:#F8F5F0 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23A79D91' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 13px center;
+  }
+  select.hub-field:focus{outline:none;background-color:#fff;box-shadow:inset 0 0 0 1.5px #DCE7DF}
   .hub-lab{display:block;margin:9px 0 5px 2px;font-size:9px;font-weight:800;color:#B4ABA0;letter-spacing:.02em}
   .hub-lab:first-child{margin-top:0}
 
@@ -745,6 +753,24 @@
           <textarea class="hub-field" id="tplBody" rows="4" placeholder="카톡에 그대로 보낼 내용을 적어 주세요"></textarea>
           <button class="hub-cta" type="submit">이 기기에 저장</button>
         </form>
+      </div>
+
+      <div class="blk">
+        <div class="blk-h"><span class="t">📥 카톡 초안 → PC 클립보드</span><span class="c">반자동</span></div>
+        <select class="hub-field" id="clipPick" aria-label="복붙함 문구 불러오기">
+          <option value="">복붙함 문구 불러오기 (선택)</option>
+        </select>
+        <label class="hub-lab" for="clipLabel">이름 (선택 · 시트에서 알아보기 쉽게)</label>
+        <input class="hub-field" id="clipLabel" type="text" maxlength="30" placeholder="예: 예약 확정 안내">
+        <label class="hub-lab" for="clipBody">보낼 초안</label>
+        <textarea class="hub-field" id="clipBody" rows="4" placeholder="카톡방에 붙여 넣을 문구를 적어 주세요. 줄바꿈도 그대로 살아나요."></textarea>
+        <button class="hub-cta" type="button" id="clipGen">PC 클립보드용 한 줄 만들기</button>
+        <div class="hub-out" id="clipOut" hidden>
+          <div class="hub-out-h"><span id="clipOutLabel">시트 Tasks 새 행 첫 칸(Id)에 붙여넣기</span><button type="button" id="clipCopy">복사</button></div>
+          <pre id="clipOutText"></pre>
+          <p class="hub-note" id="clipOutNote"></p>
+        </div>
+        <p class="hub-note">PC 워커가 켜져 있으면 20초 안에 초안이 <b>이 PC 클립보드</b>로 들어가요. 카톡방에서 <b>Ctrl+V</b> 로 붙여 넣고, 보내기는 직접 누르면 돼요.</p>
       </div>
 
       <div class="blk">
@@ -1739,6 +1765,7 @@ function renderTpls(){
         '<span class="tpl-p">' + escHtml(t.body.replace(/\n/g, " ")) + '</span>' +
       '</button>' +
       '<span class="tpl-a">' +
+        '<button class="tpl-pc" type="button" data-pc-tpl="' + escAttr(t.id) + '" aria-label="이 문구를 PC 클립보드로">PC복사</button>' +
         '<button class="tpl-c" type="button" data-copy-tpl="' + escAttr(t.id) + '">복사</button>' +
         (t.mine ? '<button class="tpl-x" type="button" data-del-tpl="' + escAttr(t.id) + '" aria-label="내 문구 삭제">✕</button>' : '') +
       '</span>' +
@@ -1747,6 +1774,17 @@ function renderTpls(){
 }
 
 tplListEl.addEventListener("click", e=>{
+  const pcBtn = e.target.closest("[data-pc-tpl]");
+  if (pcBtn){
+    const t = findTpl(pcBtn.dataset.pcTpl);
+    if (!t) return;
+    clipLabelEl.value = t.title.slice(0, 30);
+    clipBodyEl.value = t.body;
+    if (showClipTask("PC용 한 줄을 복사했어요 · {이름}은 바꿔 보내세요")){
+      if (clipOutEl.scrollIntoView) clipOutEl.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    return;
+  }
   const copyBtn = e.target.closest("[data-copy-tpl]");
   if (copyBtn){
     const t = findTpl(copyBtn.dataset.copyTpl);
@@ -1768,6 +1806,7 @@ tplListEl.addEventListener("click", e=>{
     }
     saveCustomTpls(loadCustomTpls().filter(t=>t.id !== id));
     renderTpls();
+    renderClipPick();
     toast("내 문구에서 지웠어요");
   }
 });
@@ -1796,6 +1835,7 @@ tplFormEl.addEventListener("submit", e=>{
   tplAddBtn.setAttribute("aria-expanded", "false");
   tplAddBtn.textContent = "＋ 나만의 문구 추가";
   renderTpls();
+  renderClipPick();
   toast("내 문구에 저장했어요");
 });
 
@@ -1923,6 +1963,80 @@ document.getElementById("taskCopy").addEventListener("click", ()=>{
   if (taskOutRaw) copyText(taskOutRaw, "복사했어요");
 });
 
+/* 카톡 초안 → PC 클립보드 (반자동)
+   허브에서 만든 한 줄을 시트 Tasks 에 붙여넣으면, PC 워커가 그 문구를
+   윈도우 클립보드에 넣어 줍니다. 카톡방에서는 Ctrl+V 만. (전송은 직접) */
+const CLIP_MAX = 3000;
+const clipPickEl = document.getElementById("clipPick");
+const clipLabelEl = document.getElementById("clipLabel");
+const clipBodyEl = document.getElementById("clipBody");
+const clipOutEl = document.getElementById("clipOut");
+const clipOutLabelEl = document.getElementById("clipOutLabel");
+const clipOutTextEl = document.getElementById("clipOutText");
+const clipOutNoteEl = document.getElementById("clipOutNote");
+let clipOutRaw = "";
+
+function renderClipPick(){
+  const list = allTpls();
+  const cur = clipPickEl.value;
+  clipPickEl.innerHTML = '<option value="">복붙함 문구 불러오기 (선택)</option>' +
+    list.map(t=>'<option value="' + escAttr(t.id) + '">' + escHtml(t.title) + '</option>').join("");
+  clipPickEl.value = list.some(t=>t.id === cur) ? cur : "";
+}
+
+function clipDirectiveText(body, label){
+  const draft = String(body || "").replace(/\r\n?/g, "\n").trim();
+  if (!draft) return "";
+  const one = draft.replace(/\t/g, " ").replace(/\n/g, "\\n");
+  const clean = String(label || "").replace(/[\[\]:：\n\t]/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 30);
+  return "[카톡복사" + (clean ? ":" + clean : "") + "] " + one;
+}
+
+function buildClipTask(){
+  const draft = String(clipBodyEl.value || "").trim();
+  if (!draft){ toast("보낼 초안을 먼저 적어 주세요"); clipBodyEl.focus(); return null; }
+  if (draft.length > CLIP_MAX){ toast("초안은 " + CLIP_MAX.toLocaleString() + "자까지 돼요"); return null; }
+  const flat = clipDirectiveText(draft, clipLabelEl.value);
+  const stamp = stampNow();
+  return {
+    text: ["", flat, "pc_pending", "pc", "", "", stamp, ""].join("\t"),
+    preview: "Id  (빈칸)\nTask  " + (flat.length > 130 ? flat.slice(0, 129) + "…" : flat) +
+      "\nStatus  pc_pending\nCategory  pc"
+  };
+}
+
+function showClipTask(okMsg){
+  const r = buildClipTask();
+  if (!r) return false;
+  clipOutLabelEl.textContent = "시트 Tasks 새 행 첫 칸(Id)에 붙여넣기";
+  clipOutTextEl.textContent = r.preview;
+  clipOutNoteEl.textContent = "PC 워커가 20초 안에 이 PC 클립보드에 넣어 줘요. 위 「내 작업함」으로 시트를 열고 첫 칸에 붙여넣은 뒤, {이름} 같은 빈칸만 카톡에서 고쳐서 보내기.";
+  clipOutRaw = r.text;
+  clipOutEl.hidden = false;
+  copyText(r.text, okMsg || "PC 클립보드용 한 줄을 복사했어요 · 시트 첫 칸에 붙여넣기");
+  return true;
+}
+
+clipPickEl.addEventListener("change", ()=>{
+  const t = findTpl(clipPickEl.value);
+  if (!t) return;
+  clipLabelEl.value = t.title.slice(0, 30);
+  clipBodyEl.value = t.body;
+  toast("복붙함 문구를 불러왔어요");
+});
+clipBodyEl.addEventListener("input", ()=>{
+  /* 불러온 문구를 고치면 선택지를 되돌려, 예전 문구가 선택된 것처럼 보이지 않게 */
+  const t = findTpl(clipPickEl.value);
+  if (t && clipBodyEl.value !== t.body) clipPickEl.value = "";
+});
+document.getElementById("clipGen").addEventListener("click", ()=>{
+  if (showClipTask() && clipOutEl.scrollIntoView) clipOutEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+document.getElementById("clipCopy").addEventListener("click", ()=>{
+  if (!clipOutRaw) showClipTask();
+  else copyText(clipOutRaw, "복사했어요 · 시트 첫 칸에 붙여넣기");
+});
+
 /* ── 탭 ──────────────────────────────────────────────── */
 const tabBtns = [...document.querySelectorAll(".tab")];
 function showTab(name){
@@ -1985,6 +2099,7 @@ renderStrip();
 renderFilters();
 renderSources();
 renderTpls();
+renderClipPick();
 renderSheetState();
 paintDots();
 
