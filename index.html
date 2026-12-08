@@ -604,7 +604,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">12월 8일 화요일</div>
+    <div class="lock-date" id="lockDate">12월 9일 수요일</div>
   </div>
 
   <div class="lock-mid">
@@ -641,7 +641,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.08</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.09</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -652,7 +652,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘은 <b>반영구 눈썹 고객 후기 콘텐츠</b>와 <b>쓰레드 초안 확인</b>, <b>브로우에딧 릴스 자동 DM 점검</b>이 돌아가고 있어요!</p>
+      <p>오늘은 <b>반영구 아이라인 릴스 촬영</b>과 <b>살롱킥 30일 성장 전략 1주차</b>, <b>브로우에딧 릴스 자동 DM 점검</b>이 돌아가고 있어요!</p>
     </div>
   </section>
 
@@ -919,9 +919,9 @@ const CARDS = [
   {
     id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"4건", tone:"pink",
     lines:[
-      "피클 추천·초대장 쓰레드 게시 완료",
-      "릴스 새 댓글 DM 자동 응대 중",
-      "쓰레드 17시·21시 초안 확인 대기"
+      "12/08 12:30 Pomelli 쓰레드 게시",
+      "살롱킥 30일 성장 전략 1주차 시작",
+      "릴스 새 댓글 DM 30분 주기 응대"
     ]
   },
   {
@@ -965,13 +965,13 @@ const ITEMS = [
   },
   {
     id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
-    title:"피클 추천 쓰레드 게시 & 17시·21시 확인 대기",
-    date:"12/08 07:13", status:"1건 게시 · 2건 대기", st:"st-amber", short:"쓰레드 게시 · 2건 대기", pending:true,
-    link:"https://www.threads.com/@yeoni_beauty/post/Dgpiyh3nYKV",
-    memo:"어젯밤 피클 추천·초대장 쓰레드 본문과 첫 댓글 타래를 올렸어요. 월요일 17시·21시 쓰레드 초안 2건은 확인 대기 중입니다.",
+    title:"12/08 Pomelli 쓰레드 게시 & 17시·21시 확인 대기",
+    date:"12/09 07:13", status:"1건 게시 · 2건 대기", st:"st-amber", short:"쓰레드 17·21시 대기", pending:true,
+    link:"https://www.threads.com/@yeoni_beauty/post/DgrHocKnQC0",
+    memo:"어제(12/08) 12:30 구글 Pomelli 영상 3종 쓰레드를 게시했어요. 화요일 17시·21시 쓰레드 초안 2건과 노션 '반영구 눈썹 고객 후기' 초안, 오늘 새벽 작성된 '살롱킥 30일 성장 전략' 1주차 확인이 대기 중입니다.",
     checks:[
-      {t:"@yeoni_beauty 피클 추천·초대장 타래 게시 완료", d:true},
-      {t:"월요일 17시·21시 초안 확인", d:false}
+      {t:"@yeoni_beauty 12/08 12:30 쓰레드 게시 완료", d:true},
+      {t:"화요일 17시·21시 초안 및 고객 후기 초안 확인", d:false}
     ]
   },
   {
@@ -1157,9 +1157,9 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/08 오늘", flag:"콘텐츠", title:"반영구 눈썹 고객 후기", sub:"인스타 피드 + 네이버 플레이스 · 캡션·사진 준비 대기", color:"#E2456A"},
-  {when:"12/09 수", flag:"콘텐츠", title:"반영구 아이라인 시술 과정", sub:"인스타 릴스 · 촬영 및 편집 예정", color:"#7A4CF0"},
-  {when:"12/10 목", flag:"광고", title:"플레이스 검색광고 place+ 라벨", sub:"미용실·네일샵 업종 place+·connect+ 혜택 노출 적용", color:"#5B87B5"},
+  {when:"12/09 오늘", flag:"콘텐츠", title:"반영구 아이라인 시술 과정", sub:"인스타 릴스 · 촬영 및 편집 예정", color:"#7A4CF0"},
+  {when:"12/10 목", flag:"광고", title:"반영구 입술 전후 & place+ 라벨", sub:"인스타·플레이스 콘텐츠 + 검색광고 place+·connect+ 적용", color:"#5B87B5"},
+  {when:"12/11 금", flag:"콘텐츠", title:"두피타투(SMP) 리터치 Q&A", sub:"인스타 피드·네이버 블로그 · 관리 안내", color:"#E2456A"},
   {when:"12/14 월", flag:"반복", title:"GEO 주간 점검 (4차)", sub:"여니뷰티 1/5 · browedit.app 0/5 자동 측정", color:"#A9792E"},
   {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰", sub:"전액결제 상품 · 매주 월·목 10시 선착순 1인 1장", color:"#2E8A5B"}
 ];
