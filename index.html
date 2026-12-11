@@ -604,7 +604,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">12월 11일 금요일</div>
+    <div class="lock-date" id="lockDate">12월 12일 토요일</div>
   </div>
 
   <div class="lock-mid">
@@ -641,7 +641,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.11</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.12</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -652,7 +652,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘은 <b>두피타투(SMP) 리터치 Q&amp;A</b>와 <b>AI 협업 본부 DB 세팅</b>, <b>쓰레드 초안 확인</b>이 기다리고 있어요!</p>
+      <p>오늘은 <b>속눈썹연장 전후 촬영</b>과 <b>플레이스 추천 소식 설정</b>, <b>AI 협업 본부 DB 세팅</b>이 기다리고 있어요!</p>
     </div>
   </section>
 
@@ -919,7 +919,7 @@ const CARDS = [
   {
     id:"threads", emoji:"🌸", name:"쓰레드 · 릴스", count:"4건", tone:"pink",
     lines:[
-      "쓰레드 대기 초안 5편 승인 확인",
+      "쓰레드 대기 초안 6편 승인 확인",
       "살롱킥 OpenReply 6단계 Meta 앱 대기",
       "릴스 새 댓글 DM 30분 주기 응대"
     ]
@@ -929,13 +929,13 @@ const CARDS = [
     lines:[
       "릴스 v2 영상·캡션 업로드 확인 대기",
       "살롱킥 오픈 세팅 생성기 배포",
-      "스마트스토어 12/10 공지 특이사항 없음"
+      "스마트스토어 12/11 공지 특이사항 없음"
     ]
   },
   {
     id:"place", emoji:"🏪", name:"플레이스 · 카카오", count:"4건", tone:"green",
     lines:[
-      "모바일 예약현황 관리 확대 적용",
+      "12/11 '사장님 추천 소식' 기능 출시",
       "매일 10시 카카오 지원금 자동 확인",
       "예약 50% 쿠폰 12/23까지"
     ]
@@ -965,12 +965,12 @@ const ITEMS = [
   },
   {
     id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
-    title:"쓰레드 대기 초안 5편 & 살롱킥 6단계 대기",
-    date:"12/11 07:13", status:"초안 5편 대기", st:"st-amber", short:"쓰레드 초안 대기", pending:true,
+    title:"쓰레드 대기 초안 6편 & 살롱킥 6단계 대기",
+    date:"12/12 07:13", status:"초안 6편 대기", st:"st-amber", short:"쓰레드 초안 대기", pending:true,
     link:"https://www.threads.com/@yeoni_beauty/post/Dgulncmndnn",
-    memo:"매장이가 올린 @yeoni_beauty 쓰레드 초안 5편(12/09 21시~12/10 21시)과 답글 후보 1건이 승인 대기 중이에요. 살롱킥 OpenReply는 5단계 배포를 마쳤고 6단계 Meta 개발자 앱 연결이 남았습니다.",
+    memo:"매장이가 올린 @yeoni_beauty 쓰레드 초안 6편(어젯밤 '겨울 시술 전 따뜻한 물수건' 포함)과 답글 후보 1건이 승인 대기 중이에요. 매장이 쪽 제미나이 세션 재로그인 확인과 살롱킥 OpenReply 6단계 Meta 개발자 앱 연결이 남았습니다.",
     checks:[
-      {t:"쓰레드 대기 초안 5편 게시 여부 결정", d:false},
+      {t:"쓰레드 대기 초안 6편 게시 여부 결정", d:false},
       {t:"살롱킥 OpenReply 6단계 Meta 앱·테스터 수락", d:false}
     ]
   },
@@ -1001,10 +1001,10 @@ const ITEMS = [
   /* BrowEdit · 스토어 */
   {
     id:"be5", card:"browedit", badge:"공지", tone:"b-store",
-    title:"스마트스토어 12/10 공지 & 고객문의 공지",
-    date:"12/11", status:"신규 위해정보 5건 (무관)", st:"st-green", short:"스토어 공지 확인", pending:false,
-    link:"https://sell.smartstore.naver.com/#/center-notice/detail/200001815",
-    memo:"12/10 등록 공지 5건은 모두 위해정보 제품 리콜이라 BrowEdit과 무관해요. 다만 상품중복할인 쿠폰 신규 생성 종료(12/10 시행) 안내와 12/4·11/30 공지는 필요시 확인하세요.",
+    title:"스마트스토어 12/11 공지 & 고객문의 공지",
+    date:"12/12", status:"N배송·리콜 2건 (무관)", st:"st-green", short:"스토어 공지 확인", pending:false,
+    link:"https://sell.smartstore.naver.com/#/center-notice/detail/200001858",
+    memo:"12/11 등록 공지 2건은 N배송 이용약관·위해정보 제품 리콜 안내라 BrowEdit과 무관해요. 다만 12/4·11/30 공지는 필요시 커머스ID 로그인 후 확인하세요.",
     checks:[
       {t:"커머스ID 로그인 후 12/4·11/30 공지 본문 확인", d:false},
       {t:"8월 얼리버드 구글 폼 응답 마감 완료", d:true}
@@ -1157,8 +1157,8 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/11 오늘", flag:"콘텐츠", title:"두피타투(SMP) 리터치 Q&A", sub:"인스타 피드·네이버 블로그 · 관리 안내", color:"#E2456A"},
-  {when:"12/12 토", flag:"콘텐츠", title:"속눈썹연장 전후 릴스", sub:"인스타 릴스 · 촬영 및 편집 예정", color:"#7A4CF0"},
+  {when:"12/12 오늘", flag:"콘텐츠", title:"속눈썹연장 전후 릴스", sub:"시술 중 눈 뜬 컷 촬영 · 같은 조명/각도", color:"#7A4CF0"},
+  {when:"12/12 오늘", flag:"공지", title:"플레이스 '사장님 추천 소식' 설정", sub:"소식탭·업체홈 최상단 최대 2개·45일 고정 + 쿠폰 연결", color:"#0C8A5F"},
   {when:"12/14 월", flag:"반복", title:"GEO 주간 점검 (4차)", sub:"여니뷰티 1/5 · browedit.app 0/5 자동 측정", color:"#A9792E"},
   {when:"12/15 화", flag:"콘텐츠", title:"반영구 눈썹 시술 과정 릴스", sub:"인스타 릴스 · 촬영 및 편집 예정", color:"#5B87B5"},
   {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰", sub:"전액결제 상품 · 매주 월·목 10시 선착순 1인 1장", color:"#2E8A5B"}
