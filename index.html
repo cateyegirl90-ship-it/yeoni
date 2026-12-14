@@ -604,7 +604,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">12월 14일 월요일</div>
+    <div class="lock-date" id="lockDate">12월 15일 화요일</div>
   </div>
 
   <div class="lock-mid">
@@ -641,7 +641,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.14</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.15</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -652,7 +652,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘은 <b>월요일</b>! <b>10시 예약 50% 쿠폰 발급·지원금 확인</b>과 <b>10시 30분 주간 GEO 4차 점검</b>이 있어요.</p>
+      <p>오늘은 <b>화요일</b>! <b>반영구 눈썹 릴스 촬영</b>과 <b>쓰레드·당근 답글 결정</b>, <b>예약 50% 쿠폰(12/23 마감)</b>이 있어요.</p>
     </div>
   </section>
 
@@ -660,7 +660,7 @@
     <div class="stat green"><div class="n">4<em>채널</em></div><div class="l">가동</div></div>
     <div class="stat"><div class="n">5<em>건</em></div><div class="l">주간 루틴</div></div>
     <div class="stat gold"><div class="n">7<em>건</em></div><div class="l">확인 대기</div></div>
-    <div class="stat"><div class="n">5<em>건</em></div><div class="l">다가오는 일정</div></div>
+    <div class="stat"><div class="n">4<em>건</em></div><div class="l">다가오는 일정</div></div>
   </section>
 
   <div class="panels after-summary">
@@ -695,7 +695,7 @@
     <!-- 일정 -->
     <section class="panel" id="panel-schedule" aria-label="일정">
       <div class="blk">
-        <div class="blk-h"><span class="t">날짜가 있는 일정</span><span class="c">5건</span></div>
+        <div class="blk-h"><span class="t">날짜가 있는 일정</span><span class="c">4건</span></div>
         <div id="tlList"></div>
       </div>
       <div class="blk">
@@ -966,11 +966,11 @@ const ITEMS = [
   {
     id:"th_wait", card:"threads", badge:"쓰레드", tone:"b-reels",
     title:"쓰레드 대기 초안 · 트렌드 2편 & 살롱킥 대기",
-    date:"12/14 07:13", status:"초안·트렌드 확인 대기", st:"st-amber", short:"쓰레드 초안 대기", pending:true,
+    date:"12/15 07:13", status:"초안·답글 확인 대기", st:"st-amber", short:"쓰레드·당근 대기", pending:true,
     link:"https://www.threads.com/@yeoni_beauty/post/Dgulncmndnn",
-    memo:"매장이가 올린 @yeoni_beauty 쓰레드 초안들과 어젯밤 트렌드 반영 초안 2편이 승인 대기 중이에요. 살롱킥 OpenReply 6단계 Meta 개발자 앱 연결도 남았습니다.",
+    memo:"어젯밤 전달한 @yeoni_beauty 쓰레드 초안('겨울 오픈 전 10분' 등)과 당근 예약 주의 글 감사 답글 진행 여부가 승인 대기 중이에요. 살롱킥 OpenReply 6단계 Meta 앱 연결도 남았습니다.",
     checks:[
-      {t:"쓰레드 대기 초안·트렌드 2편 게시 여부 결정", d:false},
+      {t:"쓰레드 대기 초안·당근 답글 진행 여부 결정", d:false},
       {t:"살롱킥 OpenReply 6단계 Meta 앱·테스터 수락", d:false}
     ]
   },
@@ -1001,10 +1001,10 @@ const ITEMS = [
   /* BrowEdit · 스토어 */
   {
     id:"be5", card:"browedit", badge:"공지", tone:"b-store",
-    title:"스마트스토어 12/11 이후 신규 공지 없음",
-    date:"12/14", status:"신규 없음 (최신 12/11)", st:"st-green", short:"스토어 공지 확인", pending:false,
-    link:"https://sell.smartstore.naver.com/#/center-notice/detail/200001858",
-    memo:"12/11 등록 공지 2건(N배송 이용약관·위해정보 제품 리콜) 이후 새로 올라온 공지가 없어요. BrowEdit 판매·정산에 영향 있는 공지도 없습니다.",
+    title:"스마트스토어 12/14 신규 공지 6건 (영향 없음)",
+    date:"12/15", status:"확인 완료 · 영향 없음", st:"st-green", short:"스토어 공지 확인", pending:false,
+    link:"https://help.sell.smartstore.naver.com/index.help",
+    memo:"12/14에 등록된 공지 6건(N배송 약관·어뷰징 2건, 27년 2월 브랜드데이/신상위크 기획전 ~12/21 2건, 리콜 2건)을 확인했어요. 디지털 상품(브로우에딧) 판매와는 직접 영향이 없습니다.",
     checks:[
       {t:"커머스ID 로그인 후 상세 본문 필요시 확인", d:false},
       {t:"8월 얼리버드 구글 폼 응답 마감 완료", d:true}
@@ -1121,14 +1121,14 @@ const ITEMS = [
   },
   {
     id:"geo3", card:"tistory", badge:"GEO", tone:"b-geo",
-    title:"주간 GEO 3차 점검 (여니뷰티 1/5 · BrowEdit 0/5)",
-    date:"12/07", status:"월 10:30 자동점검", st:"st-indigo", short:"주간 GEO 3차",
+    title:"주간 GEO 4차 점검 (두피스파 초안 전달)",
+    date:"12/14", status:"월 10:30 자동점검", st:"st-indigo", short:"주간 GEO 4차",
     link:"",
-    memo:"12/07 3차 점검에서 여니뷰티 1/5(5번 질문 이탈), browedit.app 0/5가 나왔고 티스토리 1·2편은 아직 미색인이에요. 공백 질문 '청주 두피문신 SMP' 초안 발행을 기다리고 있고 오늘(12/14) 10:30에 4차 점검이 진행됩니다.",
+    memo:"12/14 4차 점검을 마치고 '두피스파' GEO 초안을 전달했어요. 지난주 '청주 두피문신 SMP' 초안과 함께 티스토리 발행을 기다리고 있고, browedit.app 공개 소개 페이지(/guide)도 필요합니다.",
     checks:[
-      {t:"청주 두피문신 SMP 초안 티스토리 발행", d:false},
+      {t:"청주 두피문신 SMP · 두피스파 초안 티스토리 발행", d:false},
       {t:"browedit.app 공개 소개 · 가격 페이지 준비", d:false},
-      {t:"티스토리 2건 색인 확인", d:false}
+      {t:"티스토리 색인 확인", d:false}
     ]
   },
 
@@ -1157,10 +1157,9 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/14 오늘", flag:"쿠폰", title:"예약 50% 쿠폰 발급 (10시)", sub:"선착순 1인 1장 · 12/14·17·21 남음 (12/23 종료)", color:"#2E8A5B"},
-  {when:"12/14 오늘", flag:"반복", title:"GEO 주간 점검 (4차 · 10:30)", sub:"여니뷰티 1/5 · browedit.app 0/5 자동 측정", color:"#A9792E"},
-  {when:"12/14 오늘", flag:"콘텐츠", title:"속눈썹펌 릴스 촬영", sub:"12/15 반영구 눈썹 시술 과정 릴스 이어 촬영", color:"#7A4CF0"},
-  {when:"12/15 화", flag:"콘텐츠", title:"반영구 눈썹 시술 과정 릴스 촬영", sub:"시술 전후·과정 2~3초 컷 리듬 촬영", color:"#7A4CF0"},
+  {when:"12/15 오늘", flag:"콘텐츠", title:"반영구 눈썹 시술 과정 릴스 촬영", sub:"시술 전후·과정 2~3초 컷 리듬 촬영", color:"#7A4CF0"},
+  {when:"12/17 목", flag:"콘텐츠", title:"시술 전후 릴스 촬영 · 쿠폰 발급일", sub:"예약 50% 쿠폰 발급(12/17·21) 및 릴스 촬영", color:"#2E8A5B"},
+  {when:"12/21 월", flag:"콘텐츠", title:"속눈썹연장 Q&A · 마지막 쿠폰 발급", sub:"인스타·블로그 Q&A 초안 & 예약 50% 쿠폰", color:"#A9792E"},
   {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰 마감", sub:"전액결제 상품 · 플레이스 '사장님 추천 소식' 최상단 고정 권장", color:"#5B87B5"}
 ];
 const ROUTINE = [
