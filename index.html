@@ -604,7 +604,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">12월 17일 목요일</div>
+    <div class="lock-date" id="lockDate">12월 18일 금요일</div>
   </div>
 
   <div class="lock-mid">
@@ -641,7 +641,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.17</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.18</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -652,7 +652,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘은 <b>목요일</b>! <b>예약 50% 쿠폰 발급일(오전 10시 · D-6)</b>과 <b>속눈썹펌 전후 릴스 촬영</b>, <b>아이라인 관리법 초안 발행</b>이 있어요.</p>
+      <p>오늘은 <b>금요일</b>! <b>반영구 입술 후기 콘텐츠(촬영·후기 캡처)</b>와 <b>브로우에딧 릴스·파블로 원고료 기자단</b>, <b>예약 50% 쿠폰(12/23 마감, D-5)</b>이 있어요.</p>
     </div>
   </section>
 
@@ -1001,10 +1001,10 @@ const ITEMS = [
   /* BrowEdit · 스토어 */
   {
     id:"be5", card:"browedit", badge:"공지", tone:"b-store",
-    title:"스마트스토어 12/16 신규 공지 4건 (영향 없음)",
-    date:"12/17", status:"확인 완료 · 영향 없음", st:"st-green", short:"스토어 공지 확인", pending:false,
+    title:"스마트스토어 12/17 신규 공지 4건 (영향 없음)",
+    date:"12/18", status:"확인 완료 · 영향 없음", st:"st-green", short:"스토어 공지 확인", pending:false,
     link:"https://help.sell.smartstore.naver.com/index.help",
-    memo:"12/16에 등록된 공지 4건(12/17 새벽 4~5시 시스템 작업 안내 1건, 리콜 3건)을 확인했어요. 디지털 상품(브로우에딧) 판매와는 직접 영향이 없습니다.",
+    memo:"12/17에 등록된 공지 4건(쇼핑라이브 AI 쇼호스트 운영정책 1/4 개정 안내 1건, 리콜 3건)을 확인했어요. 디지털 상품(브로우에딧) 판매와는 직접 영향이 없습니다.",
     checks:[
       {t:"커머스ID 로그인 후 상세 본문 필요시 확인", d:false},
       {t:"8월 얼리버드 구글 폼 응답 마감 완료", d:true}
@@ -1157,10 +1157,10 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/17 오늘", flag:"쿠폰·촬영", title:"예약 50% 쿠폰 발급(10시) · 속눈썹펌 전후 촬영", sub:"남은 발급일 12/17·21 · 어제 아이라인 관리법 초안도 발행 대기", color:"#2E8A5B"},
-  {when:"12/18 금", flag:"콘텐츠", title:"반영구 입술 고객 후기 콘텐츠", sub:"노션 캘린더 예정(동의 후기 캡처 + 입술 클로즈업 1장)", color:"#7A4CF0"},
-  {when:"12/21 월", flag:"콘텐츠", title:"속눈썹연장 Q&A · 마지막 쿠폰 발급", sub:"인스타·블로그 Q&A 초안 & 예약 50% 쿠폰", color:"#A9792E"},
-  {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰 마감 (D-6)", sub:"전액결제 상품 · 플레이스 '사장님 추천 소식' 최상단 고정 권장", color:"#5B87B5"}
+  {when:"12/18 오늘", flag:"콘텐츠", title:"반영구 입술 고객 후기 콘텐츠", sub:"노션 캘린더 예정(동의 후기 캡처 + 입술 클로즈업 1장 · 캡션 공란)", color:"#7A4CF0"},
+  {when:"12/19 토", flag:"촬영", title:"두피타투(SMP) 시술 과정 촬영", sub:"디자인 라인·손 동작 클로즈업 + 마무리 1컷", color:"#2E8A5B"},
+  {when:"12/21 월", flag:"콘텐츠·쿠폰", title:"속눈썹연장 Q&A · 마지막 쿠폰 발급", sub:"인스타·블로그 Q&A 초안 & 예약 50% 쿠폰", color:"#A9792E"},
+  {when:"12/23 종료", flag:"쿠폰", title:"네이버 예약 50% 쿠폰 마감 (D-5)", sub:"전액결제 상품 · 플레이스 '사장님 추천 소식' 최상단 고정 권장", color:"#5B87B5"}
 ];
 const ROUTINE = [
   {when:"07:13", title:"아침 브리핑", sub:"일정 · 날씨 · 플레이스/스토어 공지 확인", color:"#7FA8C9"},
