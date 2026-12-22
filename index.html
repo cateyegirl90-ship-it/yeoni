@@ -604,7 +604,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">12월 22일 화요일</div>
+    <div class="lock-date" id="lockDate">12월 23일 수요일</div>
   </div>
 
   <div class="lock-mid">
@@ -641,7 +641,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.22</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.23</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -652,7 +652,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘은 <b>화요일</b>! <b>browedit.app 독립 서버 전환</b>과 <b>간이사업자 면제 표기</b>까지 마쳤어요. <b>예약 50% 쿠폰은 내일(12/23) 마감</b>이고, 오전 <b>10:00 카카오 지원금</b> 확인이 있어요.</p>
+      <p>오늘은 <b>수요일</b>! <b>네이버 예약 50% 쿠폰이 오늘(12/23) 마감</b>이에요. 종료 후 플레이스 고정 소식 내리기 체크하시고, 오전 <b>10:00 카카오 지원금</b> 확인과 주간 루틴(리뷰 답글·블로그 확인)이 있어요.</p>
     </div>
   </section>
 
@@ -929,13 +929,13 @@ const CARDS = [
     lines:[
       "browedit.app 독립 서버 전환 · 간이사업자 표기 완료",
       "Lovable Pro 해지 예약 완료 (2027-01-16 Free 전환)",
-      "스마트스토어 12/21 공지 5건 (광고 예상 성과·지재권 점검)"
+      "스마트스토어 12/22 공지 9건 (달걀·N배송·해외리콜)"
     ]
   },
   {
     id:"place", emoji:"🏪", name:"플레이스 · 카카오", count:"4건", tone:"green",
     lines:[
-      "예약 50% 쿠폰(내일 12/23 마감 D-1 · 추가 홍보 중단)",
+      "예약 50% 쿠폰(오늘 12/23 마감 D-DAY · 종료 후 고정 해제)",
       "2027 로드맵 §8-4(GEO·AEO 10분 점검) 반영",
       "매일 10시 카카오 지원금 자동 확인"
     ]
@@ -1157,10 +1157,10 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/22 화", flag:"촬영", title:"반영구 눈썹 전후 등 촬영 일정 (12/22~24)", sub:"노션 캘린더: 눈썹 전후·속눈썹펌 릴스·아이라인 후기 3건", color:"#2E8A5B"},
-  {when:"12/23 수", flag:"쿠폰", title:"네이버 예약 50% 쿠폰 마감 (D-1)", sub:"추가 홍보 중단 · 기존 쿠폰 12/23까지 적용", color:"#5B87B5"},
-  {when:"12/25 금", flag:"콘텐츠", title:"겨울철 건조한 입술 · 각질·보습 관리 팁", sub:"인스타 피드+블로그 정보 글감 (노션 캘린더 반영됨)", color:"#A9792E"},
-  {when:"12/26 토", flag:"콘텐츠", title:"두피타투(SMP) 전후 — 정수리 밀도를 자연스럽게 채운 변화", sub:"인스타 피드+플레이스 전후사진 (안정기 이후 촬영분)", color:"#7A4CF0"}
+  {when:"12/23 오늘", flag:"쿠폰·루틴", title:"예약 50% 쿠폰 마감 (D-DAY) · 주간 루틴", sub:"종료 후 플레이스 고정 소식 내리기 · 리뷰 답글·블로그 확인", color:"#2E8A5B"},
+  {when:"12/24 목", flag:"촬영", title:"반영구 아이라인 고객 후기 촬영 일정", sub:"12/23 속눈썹펌 릴스·12/24 아이라인 후기 (노션 캘린더)", color:"#5B87B5"},
+  {when:"12/25 금", flag:"콘텐츠", title:"겨울철 건조한 입술 · 각질·보습 관리 팁", sub:"인스타 피드+블로그 텍스트 카드 (촬영 생략 가능)", color:"#A9792E"},
+  {when:"12/29 화", flag:"신규", title:"반영구 눈썹 리터치 시기·준비 꿀팁", sub:"12/22 신규 추가 글감 (인스타 텍스트 카드+블로그 확장)", color:"#7A4CF0"}
 ];
 const ROUTINE = [
   {when:"07:13", title:"아침 브리핑", sub:"일정 · 날씨 · 플레이스/스토어 공지 확인", color:"#7FA8C9"},
