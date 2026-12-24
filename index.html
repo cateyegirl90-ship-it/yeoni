@@ -604,7 +604,7 @@
 
   <div class="lock-clock">
     <div class="lock-time" id="lockTime">15:10</div>
-    <div class="lock-date" id="lockDate">12월 24일 목요일</div>
+    <div class="lock-date" id="lockDate">12월 25일 금요일</div>
   </div>
 
   <div class="lock-mid">
@@ -641,7 +641,7 @@
     <span class="brand" aria-hidden="true">ㅊ</span>
     <h1 class="tb-title">여니뷰티 비서실</h1>
     <div class="tb-acts">
-      <span class="live"><i aria-hidden="true"></i>LIVE · 12.24</span>
+      <span class="live"><i aria-hidden="true"></i>LIVE · 12.25</span>
       <button class="lockbtn" id="lockBtn" type="button" aria-label="다시 잠그기">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>
       </button>
@@ -652,7 +652,7 @@
     <img src="./assets/pickle-hero.png" alt="햇살 드는 서재 책상에 앉은 연핑크 피클" width="980" height="552">
     <div class="bubble">
       <div class="who"><i aria-hidden="true">ㅊ</i>피클</div>
-      <p>오늘은 <b>목요일</b>! 어제(12/23) <b>예약 50% 쿠폰이 마감</b>됐으니 플레이스 고정 소식 내리기 체크하시고, <b>스마트스토어 신규 공지 4건</b>과 <b>버드 작업실 숙제 5종</b> 답변 대기 중이에요. 오늘 <b>10:00 카카오 지원금</b>도 자동 확인할게요!</p>
+      <p>메리 크리스마스, 오늘은 <b>금요일</b>! <b>스마트스토어 12/24 공지 2건</b>(정산 리포트 재개·해외 리콜)이 새로 올라왔고, 노션엔 오늘용 <b>겨울 입술 관리 팁</b> 글감이 잡혀 있어요. <b>버드 작업실 숙제 5종</b>과 <b>예약 50% 쿠폰 고정 해제</b>도 계속 확인 대기 중이에요!</p>
     </div>
   </section>
 
@@ -929,7 +929,7 @@ const CARDS = [
     lines:[
       "browedit.app 독립 서버 전환 · 간이사업자 표기 완료",
       "Lovable Pro 해지 예약 완료 (2027-01-16 Free 전환)",
-      "스마트스토어 12/23 공지 4건 (N배송 FBN·리콜 3건)"
+      "스마트스토어 12/24 공지 2건 (정산 리포트·해외 리콜)"
     ]
   },
   {
@@ -1146,7 +1146,7 @@ const ITEMS = [
   {
     id:"au2", card:"schedule", badge:"노션", tone:"b-notion",
     title:"노션 AI 협업 본부 & 비서실 컨트롤 타워",
-    date:"12/23", status:"승인대기 2건 · 버드 숙제 대기", st:"st-amber", short:"AI 협업 본부",
+    date:"12/24", status:"승인대기 2건 · 버드 숙제 대기", st:"st-amber", short:"AI 협업 본부",
     link:"https://app.notion.com/p/AI-4325084eab5081b5a64dc36da743047f",
     memo:"12/23 버드 작업실에 조회·정리 숙제 5종을 추가했지만 아직 답변이 없어요(12/21 재지시 O/X도 미답변). 승인대기는 2건(SYS-1210·1221)이고 빈 인라인 DB 6개 생성이 남아 있습니다.",
     checks:[
@@ -1157,10 +1157,11 @@ const ITEMS = [
 ];
 
 const SCHEDULE = [
-  {when:"12/24 오늘", flag:"마감후·촬영", title:"예약 50% 쿠폰 고정 해제 · 아이라인 후기 촬영", sub:"어제(12/23) 쿠폰 종료 정리 · 반영구 아이라인 후기 촬영 일정", color:"#5B87B5"},
-  {when:"12/25 금", flag:"콘텐츠", title:"겨울철 건조한 입술 · 각질·보습 관리 팁", sub:"인스타 피드+블로그 텍스트 카드 (촬영 생략 가능)", color:"#A9792E"},
+  {when:"12/25 오늘", flag:"성탄절·콘텐츠", title:"겨울철 건조한 입술 · 각질·보습 관리 팁", sub:"인스타 피드+블로그 텍스트 카드 (촬영 생략 가능)", color:"#A9792E"},
+  {when:"12/26 토", flag:"촬영", title:"두피타투(SMP) 전후 · 정수리 밀도 변화", sub:"노션 콘텐츠 캘린더 예정 글감", color:"#5B87B5"},
   {when:"12/28 월", flag:"점검", title:"주간 GEO 6차 자동 점검 (10:30)", sub:"여니뷰티 · BrowEdit AI 검색 노출 및 티스토리 색인 확인", color:"#2E8A5B"},
-  {when:"12/29 화", flag:"신규", title:"반영구 눈썹 리터치 시기·준비 꿀팁", sub:"12/22 신규 추가 글감 (인스타 텍스트 카드+블로그 확장)", color:"#7A4CF0"}
+  {when:"12/29 화", flag:"콘텐츠", title:"반영구 눈썹 리터치 시기·준비 꿀팁", sub:"인스타 텍스트 카드+블로그 확장 글감", color:"#7A4CF0"},
+  {when:"12/30 수", flag:"신규", title:"속눈썹펌 고객 후기 — 마스카라 없이 또렷한 눈매", sub:"12/24 노션 신규 추가 글감 (실제 후기 동의 후 게시)", color:"#2E8A5B"}
 ];
 const ROUTINE = [
   {when:"07:13", title:"아침 브리핑", sub:"일정 · 날씨 · 플레이스/스토어 공지 확인", color:"#7FA8C9"},
